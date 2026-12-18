@@ -22,8 +22,50 @@ namespace KoreanCoast
         [SerializeField, Min(0)] private float turnSpeed = 360f;
         private Vector3 velocity;
         private Vector3 wind;
+        [SerializeField, Min(1)] private float maximumHealth = 100;
+        [SerializeField, Min(0)] private float departureProtection = 30;
+        private float health;
+        private float protectionUntil;
+        private float lastDamageTime = -100;
+        private BoatEquipment equipment;
+        public bool OperationStopped { get; private set; }
         public bool IsSunk { get; private set; }
         public float CollisionRadius => collisionRadius;
+        public float Health => health;
+        public float MaximumHealth => maximumHealth;
+        public float CurrentSpeed => velocity.magnitude;
+        public float ProtectionRemaining => Mathf.Max(0, protectionUntil - Time.time);
+        public bool CanBeAttacked => !IsSunk && !OperationStopped && Time.time >= protectionUntil && (Operation == null || (!Operation.InSafePort && !Operation.Finished));
+        public FishingOperation Operation { get; set; }
+        public string SinkingReason { get; private set; } = "선체가 파괴되었습니다.";
+        public int Salvage { get; private set; }
+
+        private void Awake()
+        {
+            health = maximumHealth;
+            protectionUntil = Time.time + departureProtection;
+            equipment = GetComponent<BoatEquipment>();
+        }
+
+        public void AddSalvage(int amount) => Salvage += Mathf.Max(0, amount);
+        public bool TrySpendSalvage(int amount)
+        {
+            if (amount < 0 || Salvage < amount) return false;
+            Salvage -= amount; return true;
+        }
+        public void SetOperationStopped(bool stopped) { OperationStopped = stopped; velocity = Vector3.zero; }
+        public void RepairHull(float amount) { if (!IsSunk) health = Mathf.Min(maximumHealth, health + Mathf.Max(0, amount)); }
+        public void RestoreHull() { if (!IsSunk) { health = maximumHealth; protectionUntil = Time.time; } }
+
+        public bool TakeDamage(float amount)
+        {
+            if (!CanBeAttacked || amount <= 0 || Time.time - lastDamageTime < 0.4f) return false;
+            lastDamageTime = Time.time;
+            health = Mathf.Max(0, health - amount);
+            if (equipment != null) equipment.ReactToHit();
+            if (health <= 0) Sink("불법어선의 공격으로 침몰했습니다.");
+            return true;
+        }
 
         public void Initialize(Transform model, KoreaSailingArea area, float radius)
         {
@@ -54,16 +96,19 @@ namespace KoreanCoast
 
         public void SetWind(Vector3 drift) => wind = drift;
 
-        public void Sink()
+        public void Sink(string reason = "북한 해역에 진입해 피격되었습니다.")
         {
+            if (IsSunk) return;
+            SinkingReason = reason;
             IsSunk = true;
+            health = 0;
             velocity = Vector3.zero;
             foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = false;
         }
 
         private void Update()
         {
-            if (IsSunk) return;
+            if (IsSunk || OperationStopped) return;
             Vector2 input = ReadInput();
             Vector3 direction = DirectionFromInput(input);
             velocity = Vector3.MoveTowards(velocity, direction * moveSpeed, acceleration * Time.deltaTime);
@@ -80,7 +125,7 @@ namespace KoreanCoast
 
         public void Move(Vector3 displacement)
         {
-            if (IsSunk) return;
+            if (IsSunk || OperationStopped) return;
             displacement.y = 0;
             transform.position = sailingArea != null
                 ? sailingArea.Move(transform.position, displacement, collisionRadius)

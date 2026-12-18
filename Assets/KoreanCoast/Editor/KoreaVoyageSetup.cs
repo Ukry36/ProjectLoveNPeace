@@ -151,10 +151,13 @@ namespace KoreanCoast.Editor
             if (asset == null) throw new InvalidOperationException("Korea LV1 boat model is missing.");
             var visual = player.transform.Find("Boat Visual");
             if (visual == null) throw new InvalidOperationException("Boat Visual is missing.");
-            var previous = Enumerable.Range(0, visual.childCount).Select(i => visual.GetChild(i).gameObject).ToArray();
+            var modelParent = visual.Find("Hull Motion");
+            if (modelParent == null) modelParent = visual;
+            var previous = Enumerable.Range(0, modelParent.childCount).Select(i => modelParent.GetChild(i).gameObject)
+                .Where(node => !node.name.StartsWith("Equipment - ")).ToArray();
             var boat = (GameObject)PrefabUtility.InstantiatePrefab(asset, player.gameObject.scene);
             Undo.RegisterCreatedObjectUndo(boat, "Use Korea LV1 boat");
-            boat.transform.SetParent(visual, false);
+            boat.transform.SetParent(modelParent, false);
             Bounds bounds = BoundsOf(boat);
             boat.transform.localScale *= 8f / Mathf.Max(bounds.size.x, bounds.size.z);
             bounds = BoundsOf(boat);
@@ -177,6 +180,7 @@ namespace KoreanCoast.Editor
             player.ConfigureControls(camera);
             EditorUtility.SetDirty(follow);
             EditorUtility.SetDirty(camera);
+            ConfigureEquipmentAndCombat();
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
             Selection.activeGameObject = player.gameObject;
@@ -198,10 +202,132 @@ namespace KoreanCoast.Editor
             if (spawner == null) spawner = Undo.AddComponent<IllegalFishingBoatSpawner>(area.gameObject);
             else Undo.RecordObject(spawner, "Configure illegal fishing boats");
             spawner.Initialize(BuildIllegalBoatPrefab(), player, area, camera);
+            ConfigureEquipmentAndCombat();
             EditorUtility.SetDirty(player);
             EditorUtility.SetDirty(spawner);
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+        }
+
+        [MenuItem("Tools/Love and Peace/Configure Equipment and Combat")]
+        public static void ConfigureEquipmentAndCombat()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var player = UnityEngine.Object.FindAnyObjectByType<KoreanCoastBoatPlayer>();
+            var area = UnityEngine.Object.FindAnyObjectByType<KoreaSailingArea>();
+            if (player == null || area == null) throw new InvalidOperationException("Voyage scene is not configured.");
+            var visual = player.transform.Find("Boat Visual");
+            var pivot = visual.Find("Hull Motion");
+            if (pivot == null)
+            {
+                var children = Enumerable.Range(0, visual.childCount).Select(i => visual.GetChild(i)).ToArray();
+                pivot = new GameObject("Hull Motion").transform;
+                Undo.RegisterCreatedObjectUndo(pivot.gameObject, "Add animated hull pivot");
+                pivot.SetParent(visual, false);
+                foreach (var child in children) Undo.SetTransformParent(child, pivot, "Animate boat hull");
+            }
+            string[] ids = { "engine", "harpoon_gun", "hold", "lamp" };
+            string[] labels = { "Engine", "Harpoon", "Hold", "Lamp" };
+            Vector3[] anchors = { new Vector3(-2.6f, 0.7f, 0), new Vector3(2, 1.4f, 0), new Vector3(-0.4f, 1.2f, 0), new Vector3(0, 3.1f, 0) };
+            float[] sizes = { 1.8f, 1.7f, 2, 1 };
+            var visuals = new GameObject[4];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var found = pivot.Find("Equipment - " + labels[i]);
+                if (found != null) { visuals[i] = found.gameObject; continue; }
+                var mount = new GameObject("Equipment - " + labels[i]);
+                Undo.RegisterCreatedObjectUndo(mount, "Add boat equipment");
+                mount.transform.SetParent(pivot, false);
+                string folder = "Assets/Assets/Korea/marine_assets_21/gear_" + ids[i] + "/gear_" + ids[i];
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(folder + ".fbx");
+                if (asset == null) throw new InvalidOperationException("Missing gear model: " + folder);
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, player.gameObject.scene);
+                model.transform.SetParent(mount.transform, false);
+                FitModel(model, sizes[i]);
+                var material = SaveMaterial("Gear " + labels[i], Shader.Find("Universal Render Pipeline/Lit"));
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "_color.png"));
+                material.SetColor("_BaseColor", Color.white);
+                EditorUtility.SetDirty(material);
+                foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+                mount.transform.localPosition = anchors[i];
+                visuals[i] = mount;
+            }
+            var lamp = visuals[3].GetComponentInChildren<Light>(true);
+            if (lamp == null)
+            {
+                var node = new GameObject("Deck Lamp", typeof(Light));
+                node.transform.SetParent(visuals[3].transform, false);
+                node.transform.localRotation = Quaternion.LookRotation(new Vector3(1, -0.35f, 0));
+                lamp = node.GetComponent<Light>();
+                lamp.type = LightType.Spot;
+                lamp.color = new Color(1, 0.76f, 0.38f);
+                lamp.intensity = 8;
+                lamp.range = 32;
+                lamp.spotAngle = 75;
+            }
+            var equipment = player.GetComponent<BoatEquipment>();
+            if (equipment == null) equipment = Undo.AddComponent<BoatEquipment>(player.gameObject);
+            equipment.Initialize(pivot, visuals, lamp);
+            var projectile = BuildHarpoonPrefab();
+            var weapon = player.GetComponent<BoatHarpoon>();
+            if (weapon == null) weapon = Undo.AddComponent<BoatHarpoon>(player.gameObject);
+            weapon.Initialize(projectile, area, Camera.main);
+            var enemy = BuildIllegalBoatPrefab();
+            string enemyPath = AssetDatabase.GetAssetPath(enemy);
+            var contents = PrefabUtility.LoadPrefabContents(enemyPath);
+            try
+            {
+                contents.GetComponent<IllegalFishingBoat>().ConfigureWeapon(projectile);
+                PrefabUtility.SaveAsPrefabAsset(contents, enemyPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(contents); }
+            EditorUtility.SetDirty(equipment);
+            EditorUtility.SetDirty(weapon);
+            EditorUtility.SetDirty(player);
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
+        }
+
+        private static void FitModel(GameObject model, float size)
+        {
+            var bounds = BoundsOf(model);
+            model.transform.localScale *= size / Mathf.Max(0.001f, Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z)));
+            bounds = BoundsOf(model);
+            var anchor = model.transform.parent.position;
+            model.transform.position += new Vector3(anchor.x - bounds.center.x, anchor.y - bounds.min.y, anchor.z - bounds.center.z);
+        }
+
+        private static GameObject BuildHarpoonPrefab()
+        {
+            const string path = Output + "/HarpoonProjectile.prefab";
+            var saved = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (saved != null) return saved;
+            var root = new GameObject("Harpoon Projectile");
+            try
+            {
+                const string source = "Assets/Assets/Korea/marine_assets_21/proj_harpoon/proj_harpoon";
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(source + ".fbx"));
+                model.transform.SetParent(root.transform, false);
+                FitModel(model, 1.8f);
+                var material = SaveMaterial("Harpoon Projectile", Shader.Find("Universal Render Pipeline/Lit"));
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(source + "_color.png"));
+                material.SetColor("_BaseColor", Color.white);
+                EditorUtility.SetDirty(material);
+                foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterials = Enumerable.Repeat(material, renderer.sharedMaterials.Length).ToArray();
+                var trail = root.AddComponent<TrailRenderer>();
+                trail.time = 0.18f;
+                trail.startWidth = 0.13f;
+                trail.endWidth = 0.02f;
+                var trailMaterial = SaveMaterial("Harpoon Trail", Shader.Find("Universal Render Pipeline/Unlit"));
+                trailMaterial.SetColor("_BaseColor", new Color(1, 0.75f, 0.25f));
+                EditorUtility.SetDirty(trailMaterial);
+                trail.sharedMaterial = trailMaterial;
+                root.AddComponent<BoatHarpoonProjectile>();
+                return PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         private static GameObject BuildIllegalBoatPrefab()

@@ -24,6 +24,11 @@ namespace KoreanCoast
         private float hitTime;
         private Font hudFont;
         private IllegalFishingBoatSpawner boatSpawner;
+        private BoatEquipment equipment;
+        private FishingOperation operation;
+        private VoyageInterface interfaceView;
+        public static Rect HudRect => VoyageInterface.HudRect;
+        private float previousHealth = 100;
         private static readonly string[] SeasonNames = { "봄", "여름", "가을", "겨울" };
         public bool IsGameOver => player != null && player.IsSunk;
         public VoyageSeason Season => season;
@@ -44,6 +49,14 @@ namespace KoreanCoast
         }
 
         private void OnEnable() => ApplyEnvironment();
+        private void Start()
+        {
+            if (!Application.isPlaying || player == null) return;
+            operation = GetComponent<FishingOperation>();
+            if (operation == null) operation = gameObject.AddComponent<FishingOperation>();
+            player.Operation = operation;
+            operation.Initialize(this, player, sailingArea);
+        }
         private void OnValidate() { appliedSeason = (VoyageSeason)(-1); }
         public void SetSeason(VoyageSeason next) { season = next; ApplyEnvironment(); }
         public void SetRain(bool enabled) { raining = enabled; ApplyEnvironment(); }
@@ -52,7 +65,9 @@ namespace KoreanCoast
         {
             if (season != appliedSeason || raining != appliedRain) ApplyEnvironment();
             if (!Application.isPlaying || player == null) return;
-            if (!IsGameOver)
+            if (player.Health < previousHealth) hitTime = Time.unscaledTime;
+            previousHealth = player.Health;
+            if (!IsGameOver && (operation == null || (!operation.Finished && !operation.MenuOpen)))
             {
                 if (rain != null) rain.transform.position = player.transform.position + Vector3.up * 70;
                 if (sailingArea != null && sailingArea.IsDangerous(player.transform.position)) TriggerNorthernHit();
@@ -96,43 +111,25 @@ namespace KoreanCoast
 
         private void OnGUI()
         {
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || operation == null) return;
             if (hudFont == null) hudFont = Font.CreateDynamicFontFromOSFont("Malgun Gothic", 16);
             var previousFont = GUI.skin.font;
             GUI.skin.font = hudFont;
-            GUILayout.BeginArea(new Rect(16, 16, 380, 200), GUI.skin.box);
-            GUILayout.Label("사랑과 평화 1호  ·  " + SeasonNames[(int)season] + " / " + (raining ? "비" : "맑음"));
-            GUI.enabled = !IsGameOver;
-            GUILayout.BeginHorizontal();
-            for (int i = 0; i < 4; i++)
-                if (GUILayout.Button(SeasonNames[i], GUILayout.Height(28))) SetSeason((VoyageSeason)i);
-            GUILayout.EndHorizontal();
-            bool nextRain = GUILayout.Toggle(raining, "비 내리기");
-            if (nextRain != raining) SetRain(nextRain);
-            GUILayout.Label("WASD / 방향키로 이동");
-            GUILayout.Label("붉은 북쪽 경계 진입 시 피격됩니다.");
-            if (boatSpawner == null) boatSpawner = GetComponent<IllegalFishingBoatSpawner>();
-            if (boatSpawner != null && boatSpawner.ActiveCount > 0)
-                GUILayout.Label("불법어선 출현 · 주변 " + boatSpawner.ActiveCount + "척");
-            GUI.enabled = true;
-            GUILayout.EndArea();
-            if (IsGameOver)
+            if (interfaceView == null) interfaceView = new VoyageInterface(operation, player, this);
+            if (!operation.MenuOpen && !operation.Finished)
             {
-                GUI.color = new Color(0.45f, 0, 0, Mathf.Lerp(0.75f, 0.35f, Mathf.Clamp01(Time.unscaledTime - hitTime)));
-                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                GUILayout.BeginArea(new Rect(Screen.width / 2f - 210, Screen.height / 2f - 85, 420, 170), GUI.skin.box);
-                GUILayout.Label("게임 오버");
-                GUILayout.Label("북한 해역에 진입해 피격되었습니다.");
-                GUILayout.Space(20);
-                if (GUILayout.Button("다시 출항", GUILayout.Height(38))) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-                GUILayout.EndArea();
+                foreach (var enemy in IllegalFishingBoat.Active)
+                    if (enemy != null) enemy.DrawIndicator(voyageCamera);
+                if (boatSpawner == null) boatSpawner = GetComponent<IllegalFishingBoatSpawner>();
+                if (boatSpawner != null) boatSpawner.DrawDirection(voyageCamera);
+                operation.DrawWorldLabels(voyageCamera);
             }
+            interfaceView.Draw();
             GUI.skin.font = previousFont;
         }
-
         private void OnDestroy()
         {
+            if (interfaceView != null) interfaceView.Dispose();
             if (hudFont != null)
             {
                 if (Application.isPlaying) Destroy(hudFont);
