@@ -1,0 +1,102 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace KoreanCoast
+{
+    [DisallowMultipleComponent]
+    public sealed class KoreanCoastBoatPlayer : MonoBehaviour
+    {
+        [SerializeField] private Transform visual;
+        [SerializeField] private KoreaSailingArea sailingArea;
+        [SerializeField] private Camera movementCamera;
+        [SerializeField] private float modelForwardYaw = -90f;
+        [SerializeField, Min(0.1f)] private float collisionRadius = 4f;
+        [SerializeField, Min(0)] private float moveSpeed = 16f;
+        [SerializeField, Min(0.1f)] private float acceleration = 32f;
+        [SerializeField, Min(0)] private float turnSpeed = 360f;
+        private Vector3 velocity;
+        private Vector3 wind;
+        public bool IsSunk { get; private set; }
+        public float CollisionRadius => collisionRadius;
+
+        public void Initialize(Transform model, KoreaSailingArea area, float radius)
+        {
+            visual = model;
+            sailingArea = area;
+            collisionRadius = radius;
+        }
+
+        public void ConfigureControls(Camera camera)
+        {
+            movementCamera = camera;
+            moveSpeed = 16f;
+            acceleration = 32f;
+            modelForwardYaw = -90f;
+            if (visual != null) visual.rotation = Facing(DirectionFromInput(Vector2.up));
+        }
+
+        public Vector3 DirectionFromInput(Vector2 input)
+        {
+            var camera = movementCamera != null ? movementCamera : Camera.main;
+            if (camera == null) return new Vector3(input.x, 0, input.y).normalized;
+            var forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up).normalized;
+            var right = Vector3.Cross(Vector3.up, forward);
+            return (right * input.x + forward * input.y).normalized;
+        }
+
+        private Quaternion Facing(Vector3 direction) => Quaternion.LookRotation(direction) * Quaternion.Euler(0, modelForwardYaw, 0);
+
+        public void SetWind(Vector3 drift) => wind = drift;
+
+        public void Sink()
+        {
+            IsSunk = true;
+            velocity = Vector3.zero;
+            foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = false;
+        }
+
+        private void Update()
+        {
+            if (IsSunk) return;
+            Vector2 input = ReadInput();
+            Vector3 direction = DirectionFromInput(input);
+            velocity = Vector3.MoveTowards(velocity, direction * moveSpeed, acceleration * Time.deltaTime);
+            Move((velocity + wind) * Time.deltaTime);
+            if (visual != null && direction.sqrMagnitude > 0)
+                visual.rotation = Quaternion.RotateTowards(visual.rotation,
+                    Facing(direction), turnSpeed * Time.deltaTime);
+        }
+
+        public void Move(Vector3 displacement)
+        {
+            if (IsSunk) return;
+            displacement.y = 0;
+            transform.position = sailingArea != null
+                ? sailingArea.Move(transform.position, displacement, collisionRadius)
+                : transform.position + displacement;
+        }
+
+        private static Vector2 ReadInput()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var keys = Keyboard.current;
+            if (keys == null) return Vector2.zero;
+            return new Vector2(
+                ((keys.dKey.isPressed || keys.rightArrowKey.isPressed) ? 1 : 0) -
+                ((keys.aKey.isPressed || keys.leftArrowKey.isPressed) ? 1 : 0),
+                ((keys.wKey.isPressed || keys.upArrowKey.isPressed) ? 1 : 0) -
+                ((keys.sKey.isPressed || keys.downArrowKey.isPressed) ? 1 : 0));
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            return new Vector2(
+                ((Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) ? 1 : 0) -
+                ((Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) ? 1 : 0),
+                ((Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) ? 1 : 0) -
+                ((Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) ? 1 : 0));
+#else
+            return Vector2.zero;
+#endif
+        }
+    }
+}
