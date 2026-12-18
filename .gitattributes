@@ -142,6 +142,7 @@ Packages/packages-lock.json linguist-generated
 *.rar                   lfs
 *.tar                   lfs
 *.zip                   lfs
+Assets/Resources/WeatherGrid/*.grid.bytes lfs
 
 # Compiled Dynamic Library
 *.dll                   lfs

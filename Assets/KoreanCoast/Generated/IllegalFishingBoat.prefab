@@ -49,6 +49,13 @@ MonoBehaviour:
   patrolSpeed: 4
   collisionRadius: 5
   lifetime: 75
+  projectilePrefab: {fileID: 385980951680562890, guid: 73b9b47125d1a19419e44f95ba014f36, type: 3}
+  maximumHealth: 80
+  chaseSpeed: 12
+  fleeSpeed: 19
+  detectionRange: 48
+  attackRange: 18
+  attackInterval: 2.4
 --- !u!1 &8158496720110437792
 GameObject:
   m_ObjectHideFlags: 0
