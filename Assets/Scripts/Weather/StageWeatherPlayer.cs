@@ -12,8 +12,13 @@ namespace LoveNPeace.Weather
         [SerializeField] private int startingYear = 2025;
         [SerializeField, Range(1, 12)] private int startingMonth = 1;
         [SerializeField, Min(0.01f)] private float secondsPerObservationHour = 1f;
+        [Tooltip("Position corresponding to the stage latitude and longitude when playback starts.")]
+        [SerializeField] private Transform stageAnchor;
+        [SerializeField, Min(1f)] private float metresPerMapUnit = 500f;
 
         private int observationIndex;
+        private Vector2 stageOrigin;
+        private double latitudePerUnit, longitudePerUnit;
         private double elapsedSeconds;
         private WeatherGridPlayback playback;
 
@@ -44,6 +49,10 @@ namespace LoveNPeace.Weather
 
             var stream = next.Stream;
             var first = stream.Observations[0];
+            var origin = stageAnchor != null ? stageAnchor.position : transform.position;
+            stageOrigin = new Vector2(origin.x, origin.z);
+            latitudePerUnit = metresPerMapUnit / 111320d;
+            longitudePerUnit = latitudePerUnit / Math.Cos(latitude * Math.PI / 180d);
             playback = next;
             ActiveStream = stream;
             observationIndex = 0;
@@ -59,6 +68,16 @@ namespace LoveNPeace.Weather
         {
             sample = default;
             return playback != null && playback.TrySample(latitude, longitude, observationIndex, HourBlend, out sample);
+        }
+
+        /// <summary>Samples a map position where X points east and Z points north.</summary>
+        public bool TrySampleWorld(Vector2 worldXZ, out WeatherGridSample sample)
+        {
+            sample = default;
+            if (ActiveStream == null) return false;
+            Vector2 offset = worldXZ - stageOrigin;
+            return TrySample(ActiveStream.Latitude + offset.y * latitudePerUnit,
+                ActiveStream.Longitude + offset.x * longitudePerUnit, out sample);
         }
 
         private void Update()

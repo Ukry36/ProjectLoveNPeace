@@ -1,3 +1,4 @@
+using LoveNPeace.Weather;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -11,6 +12,9 @@ namespace KoreanCoast
         [SerializeField] private Transform visual;
         [SerializeField] private KoreaSailingArea sailingArea;
         [SerializeField] private Camera movementCamera;
+        [SerializeField] private StageWeatherPlayer stageWeather;
+        [Tooltip("Boat drift in map units per second for each m/s of local wind.")]
+        [SerializeField, Min(0f)] private float windDriftScale = 0.4f;
         [SerializeField] private float modelForwardYaw = -90f;
         [SerializeField, Min(0.1f)] private float collisionRadius = 4f;
         [SerializeField, Min(0)] private float moveSpeed = 16f;
@@ -63,7 +67,12 @@ namespace KoreanCoast
             Vector2 input = ReadInput();
             Vector3 direction = DirectionFromInput(input);
             velocity = Vector3.MoveTowards(velocity, direction * moveSpeed, acceleration * Time.deltaTime);
-            Move((velocity + wind) * Time.deltaTime);
+            var position = transform.position;
+            Vector3 drift = wind;
+            if (stageWeather != null && stageWeather.isActiveAndEnabled &&
+                stageWeather.TrySampleWorld(new Vector2(position.x, position.z), out var sample))
+                drift += new Vector3(sample.WindEastNorth.x, 0f, sample.WindEastNorth.y) * windDriftScale;
+            Move((velocity + drift) * Time.deltaTime);
             if (visual != null && direction.sqrMagnitude > 0)
                 visual.rotation = Quaternion.RotateTowards(visual.rotation,
                     Facing(direction), turnSpeed * Time.deltaTime);

@@ -54,7 +54,6 @@ namespace KoreanCoast
             if (!Application.isPlaying || player == null) return;
             if (!IsGameOver)
             {
-                player.SetWind(raining ? new Vector3(1.2f, 0, -0.5f) : Vector3.zero);
                 if (rain != null) rain.transform.position = player.transform.position + Vector3.up * 70;
                 if (sailingArea != null && sailingArea.IsDangerous(player.transform.position)) TriggerNorthernHit();
             }

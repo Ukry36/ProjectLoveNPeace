@@ -6527,6 +6527,8 @@ MonoBehaviour:
   visual: {fileID: 771772204}
   sailingArea: {fileID: 1213656808}
   movementCamera: {fileID: 263703212}
+  stageWeather: {fileID: 1053924649}
+  windDriftScale: 0.4
   modelForwardYaw: -90
   collisionRadius: 4.733039
   moveSpeed: 16
@@ -6701,6 +6703,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1053924650}
   - component: {fileID: 1053924649}
+  - component: {fileID: 1053924651}
   m_Layer: 0
   m_Name: Stage Weather Player
   m_TagString: Untagged
@@ -6726,6 +6729,22 @@ MonoBehaviour:
   startingYear: 2025
   startingMonth: 1
   secondsPerObservationHour: 1
+  stageAnchor: {fileID: 673504918}
+  metresPerMapUnit: 500
+--- !u!114 &1053924651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1053924648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84ddfd4825ba487d8e8695fb95a145fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::KoreanCoast.StageOceanSurface
+  voyageCamera: {fileID: 263703212}
+  oceanShader: {fileID: 4800000, guid: 57e30559de9d4c3dbebc87a28d43f096, type: 3}
 --- !u!4 &1053924650
 Transform:
   m_ObjectHideFlags: 0
