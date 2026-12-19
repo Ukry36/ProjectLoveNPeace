@@ -39,14 +39,21 @@ namespace KoreanCoast
         }
         public Vector2 Geographic(Vector3 point) => new Vector2((float)(latitude[0]*point.x+latitude[1]*point.z+latitude[2]),(float)(longitude[0]*point.x+longitude[1]*point.z+longitude[2]));
         public float Temperature(Vector3 point,VoyageSeason season,float absoluteHour,out bool observed)
+            => TemperatureAtGeo(Geographic(point),season,absoluteHour,out observed);
+
+        public float TemperatureAtGeo(Vector2 geo,VoyageSeason season,float absoluteHour,out bool observed)
         {
-            if(TryWeather(point,season,absoluteHour,out var sample)&&!float.IsNaN(sample.WaterTemperature)&&sample.WaterTemperature>=-3&&sample.WaterTemperature<=40)
+            if(TryWeatherAtGeo(geo,season,absoluteHour,out var sample)&&!float.IsNaN(sample.WaterTemperature)&&sample.WaterTemperature>=-3&&sample.WaterTemperature<=40)
             {observed=true;return sample.WaterTemperature;}
-            observed=false;return FallbackTemperature(Geographic(point),season);
+            observed=false;return FallbackTemperature(geo,season);
         }
+
         public bool TryWeather(Vector3 point,VoyageSeason season,float absoluteHour,out WeatherGridSample sample)
+            => TryWeatherAtGeo(Geographic(point),season,absoluteHour,out sample);
+
+        private bool TryWeatherAtGeo(Vector2 geo,VoyageSeason season,float absoluteHour,out WeatherGridSample sample)
         {
-            Vector2 geo=Geographic(point);int index=(int)season;
+            int index=(int)season;
             if(!attempted[index])
             {
                 attempted[index]=true;
