@@ -1,0 +1,258 @@
+{
+ "source": "팀 드라이브 예시ver2_텍스트 데이터 시트.xlsx (2026-12-19에 읽음). 문구는 시트 그대로이고 icon과 component만 더했다. 시트에 TURTLE_FINE이 두 번 있어 선장 대사를 TURTLE_CAUGHT로 나눴다",
+ "rule": "{ } 안은 값으로 바꾼다. 알림은 상황이 바뀔 때 한 번만 띄운다. component가 goal_notice면 04_hud의 Goal에 나눠 적는다. component가 enemy_arrow, danger_edge인 문구는 화면에 글로 띄우지 않고 그 표시로 알린다. 문구는 음성이나 첫 안내에 쓸 수 있다",
+ "strings": [
+  {
+   "id": "INTRO_SEA",
+   "situation": "오프닝",
+   "speaker": "내레이터",
+   "position": "하단 자막",
+   "text": "강한 자들만이 살아남는 야생의 바다...",
+   "icon": "",
+   "component": "subtitle"
+  },
+  {
+   "id": "INTRO_CAPTAIN",
+   "situation": "오프닝",
+   "speaker": "선장",
+   "position": "하단 자막",
+   "text": "한반도에서 물고기로 돈방석에 앉고 싶다!!!",
+   "icon": "",
+   "component": "subtitle"
+  },
+  {
+   "id": "WEEK_GOAL",
+   "situation": "주간 목표 공개",
+   "speaker": "시스템",
+   "position": "화면 중앙",
+   "text": "이번 주 목표 {어종명} {목표량}마리 납품",
+   "icon": "icon_fish",
+   "component": "center_card"
+  },
+  {
+   "id": "SAIL_START",
+   "situation": "출항",
+   "speaker": "선장",
+   "position": "화면 중앙",
+   "text": "자, 돈 벌러 가자!",
+   "icon": "icon_sail",
+   "component": "center_card"
+  },
+  {
+   "id": "DEADLINE_NEAR",
+   "situation": "마감 임박",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "납품 마감까지 {남은시간}",
+   "icon": "icon_clock",
+   "component": "toast"
+  },
+  {
+   "id": "RETURN_READY",
+   "situation": "목표량 확보",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "다 잡았다! 항구로 돈 받으러 가자!",
+   "icon": "icon_port",
+   "component": "toast"
+  },
+  {
+   "id": "CATCH_TARGET",
+   "situation": "목표 어종 획득",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "{어종명} +{수량}마리",
+   "icon": "icon_fish",
+   "component": "goal_notice"
+  },
+  {
+   "id": "NET_EMPTY",
+   "situation": "빈 그물 회수",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "바닷물만 한가득 낚았군.",
+   "icon": "icon_net_empty",
+   "component": "toast"
+  },
+  {
+   "id": "NET_DEPLETED",
+   "situation": "어망 소진",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "어망 소진! 입항하면 충전됩니다.",
+   "icon": "icon_net",
+   "component": "toast"
+  },
+  {
+   "id": "HOLD_FULL",
+   "situation": "만선",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "만선이다. 더 실었다간 내가 내려야겠는데! 어서 항구로 가자!",
+   "icon": "icon_hold",
+   "component": "toast"
+  },
+  {
+   "id": "PORT_SETTLE",
+   "situation": "입항 정산",
+   "speaker": "시스템",
+   "position": "정산창",
+   "text": "{항구명} 입항 / 납품 {납품량}마리 / 판매 자원 +{판매액}",
+   "icon": "icon_deliver",
+   "component": "receipt"
+  },
+  {
+   "id": "UPGRADE_DONE",
+   "situation": "강화 완료",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "{장비명} 강화 완료",
+   "icon": "icon_repair",
+   "component": "toast"
+  },
+  {
+   "id": "FUNDS_LOW",
+   "situation": "자원 부족",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "자원 {부족량}개가 더 필요합니다.",
+   "icon": "icon_resource",
+   "component": "toast"
+  },
+  {
+   "id": "ENEMY_NEAR",
+   "situation": "불법어선 접근",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "불법어선 이 날강도 놈들! 온다, 준비해!",
+   "icon": "",
+   "component": "enemy_arrow"
+  },
+  {
+   "id": "CARGO_STOLEN",
+   "situation": "어획물 약탈",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "물고기가 약탈당했습니다!",
+   "icon": "icon_stolen",
+   "component": "toast"
+  },
+  {
+   "id": "ENEMY_CAPTURED",
+   "situation": "불법어선 나포",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "사랑과 평화로 오늘도 문제 해결~ / 나포 보상 +{보상량}",
+   "icon": "icon_captain",
+   "component": "toast"
+  },
+  {
+   "id": "HULL_CRITICAL",
+   "situation": "선체 위험",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "침몰 위험! 입항해 수리하세요.",
+   "icon": "",
+   "component": "danger_edge"
+  },
+  {
+   "id": "SHARK_NEAR",
+   "situation": "상어 출현",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "상어 출현! 돌진을 피하세요.",
+   "icon": "icon_shark",
+   "component": "toast"
+  },
+  {
+   "id": "KRAKEN_NEAR",
+   "situation": "크라켄 출현",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "문어 숙회… 아, 아니. 크라켄이다! 피해!",
+   "icon": "icon_kraken",
+   "component": "toast"
+  },
+  {
+   "id": "TURTLE_CAUGHT",
+   "situation": "거북이 포획",
+   "speaker": "선장",
+   "position": "상단 알림",
+   "text": "아이고, 거북이 어르신이 왜 누추한 제 그물에…",
+   "icon": "icon_captain",
+   "component": "toast"
+  },
+  {
+   "id": "TURTLE_FINE",
+   "situation": "거북이 포획",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "벌금 -{벌금}을 냈습니다…",
+   "icon": "icon_fine",
+   "component": "toast"
+  },
+  {
+   "id": "MOLA_FOUND",
+   "situation": "개복치 포획",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "개복치 발견! 도감에 등록했습니다.",
+   "icon": "icon_book",
+   "component": "toast"
+  },
+  {
+   "id": "FOG_START",
+   "situation": "해무 발생",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "해무 발생! 시야와 작살 사거리가 줄어듭니다.",
+   "icon": "icon_weather_fog",
+   "component": "toast"
+  },
+  {
+   "id": "TYPHOON_START",
+   "situation": "태풍 발생",
+   "speaker": "시스템",
+   "position": "상단 알림",
+   "text": "태풍 접근! 지도에서 우회로를 확인하세요.",
+   "icon": "icon_weather_typhoon",
+   "component": "toast"
+  },
+  {
+   "id": "WEEK_CLEAR",
+   "situation": "주간 납품 성공",
+   "speaker": "시스템",
+   "position": "정산창",
+   "text": "납품 완료! 획득 자원 +{보상량}",
+   "icon": "icon_trophy",
+   "component": "receipt"
+  },
+  {
+   "id": "WEEK_FAILED",
+   "situation": "납품 기한 초과",
+   "speaker": "시스템",
+   "position": "정산창",
+   "text": "기한 초과 / {어종명} {부족량}마리 부족",
+   "icon": "icon_clock",
+   "component": "receipt"
+  },
+  {
+   "id": "SHIP_SUNK",
+   "situation": "침몰",
+   "speaker": "선장",
+   "position": "정산창",
+   "text": "윽.. 해저 부동산까지는 관심 없는데… 꼬르륵.",
+   "icon": "",
+   "component": "receipt"
+  },
+  {
+   "id": "ENDING_CAPTAIN",
+   "situation": "최종 클리어",
+   "speaker": "선장",
+   "position": "하단 자막",
+   "text": "드디어 돈방석이다! …근데 다음 배는 얼마지?",
+   "icon": "",
+   "component": "subtitle"
+  }
+ ]
+}

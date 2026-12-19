@@ -131,19 +131,6 @@ namespace KoreanCoast
             active.Clear(); engaged = withdrawing = encounterOpen = false; warningUntil = 0;
         }
 
-        public void DrawDirection(Camera camera)
-        {
-            if (camera == null || ActiveCount == 0) return;
-            var boat = active.Find(b => b != null && !b.IsDefeated);
-            Vector3 point = camera.WorldToViewportPoint(boat.transform.position);
-            if (point.z < 0) { point.x = 1 - point.x; point.y = 1 - point.y; }
-            if (point.z > 0 && point.x > .06f && point.x < .94f && point.y > .08f && point.y < .92f) return;
-            Vector2 delta = new Vector2(point.x - .5f, .5f - point.y);
-            if (delta.sqrMagnitude < .001f) delta = Vector2.up;
-            delta.Normalize();
-            Vector2 edge = new Vector2(Screen.width / 2f, Screen.height / 2f) + delta * Mathf.Min(
-                (Screen.width / 2f - 80) / Mathf.Max(.001f, Mathf.Abs(delta.x)), (Screen.height / 2f - 40) / Mathf.Max(.001f, Mathf.Abs(delta.y)));
-            GUI.Box(new Rect(edge.x - 65, edge.y - 16, 130, 32), Engaged ? "! 추격 선단" : "! 불법어선");
-        }
+        public IReadOnlyList<IllegalFishingBoat> Boats => active;
     }
 }

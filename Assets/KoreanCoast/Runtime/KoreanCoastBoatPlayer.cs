@@ -33,6 +33,8 @@ namespace KoreanCoast
         public float CollisionRadius => collisionRadius;
         public float Health => health;
         public float MaximumHealth => maximumHealth;
+        public Vector3 Heading => visual ? visual.rotation * Quaternion.Euler(0, -modelForwardYaw, 0) * Vector3.forward : transform.forward;
+        public float CruisingSpeed => moveSpeed;
         public float CurrentSpeed => velocity.magnitude;
         public float ProtectionRemaining => Mathf.Max(0, protectionUntil - Time.time);
         public bool CanBeAttacked => !IsSunk && !OperationStopped && Time.time >= protectionUntil && (Operation == null || (!Operation.InSafePort && !Operation.Finished));
@@ -56,7 +58,16 @@ namespace KoreanCoast
         }
         public void SetOperationStopped(bool stopped) { OperationStopped = stopped; velocity = Vector3.zero; }
         public void RepairHull(float amount) { if (!IsSunk) health = Mathf.Min(maximumHealth, health + Mathf.Max(0, amount)); }
-        public void RestoreHull() { if (!IsSunk) { health = maximumHealth; protectionUntil = Time.time; } }
+        public void RestoreHull()
+        {
+            if (IsSunk)
+            {
+                IsSunk = false;
+                foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = true;
+            }
+            health = maximumHealth;
+            protectionUntil = Time.time;
+        }
 
         public bool TakeDamage(float amount)
         {
@@ -109,6 +120,7 @@ namespace KoreanCoast
 
         private void Update()
         {
+            if (Operation?.OverlayOpen == true) return;
             if (IsSunk || OperationStopped) return;
             Vector2 input = ReadInput();
             Vector3 direction = DirectionFromInput(input);

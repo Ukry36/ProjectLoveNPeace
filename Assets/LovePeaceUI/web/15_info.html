@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>조업 정보</title><link rel="stylesheet" href="sprites.css"><link rel="stylesheet" href="ui.css"></head>
+<body><div class="screen"><div class="bg" style="background-image:url(day.jpg)"></div>
+<div class="e" data-fill="#12203A" data-o="0.62" data-n="Dim" data-a="full" style="left:0;top:0;width:100%;height:100%;background:#12203A;opacity:0.62"></div>
+<div class="e sp sp-panel_plate" data-sp=panel_plate data-n="Menu" data-a="mc" style="width:320px;height:780px;top:calc(50% + -390px);left:calc(50% + -690px);">
+<div class="e t d" style="width:280px;height:52px;left:20px;top:30px;font-size:42px;line-height:1.25;color:#FBF7EC;text-align:center">일시정지</div>
+<div class="e sp sp-button_primary_normal" data-sp=button_primary_normal data-n="Resume" style="width:260px;height:76px;left:30px;top:110px;">
+<div class="e ic" data-img="icon/icon_play" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_play.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">계속하기</div></div>
+<div class="e sp sp-button_secondary_hover" data-sp=button_secondary_hover data-n="Info" style="width:260px;height:76px;left:30px;top:202px;">
+<div class="e ic" data-img="icon/icon_info" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_info.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">조업 정보</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Settings" style="width:260px;height:76px;left:30px;top:294px;">
+<div class="e ic" data-img="icon/icon_settings" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_settings.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">설정</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Codex" style="width:260px;height:76px;left:30px;top:386px;">
+<div class="e ic" data-img="icon/icon_book" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_book.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">도감</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Restart" style="width:260px;height:76px;left:30px;top:478px;">
+<div class="e ic" data-img="icon/icon_retry" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_retry.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">다시 시작</div></div>
+<div class="e sp sp-button_danger_normal" data-sp=button_danger_normal data-n="GiveUp" style="width:260px;height:76px;left:30px;top:662px;">
+<div class="e ic" data-img="icon/icon_quit" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_quit.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">작전 포기</div></div></div>
+<div class="e sp sp-panel_paper" data-sp=panel_paper data-n="InfoPanel" data-a="mc" style="width:1040px;height:780px;top:calc(50% + -390px);left:calc(50% + -350px);">
+<div class="e t d" style="width:400px;height:48px;left:28px;top:22px;font-size:38px;line-height:1.25;color:#12203A;text-align:left">조업 정보</div>
+<div class="e t b" style="width:452px;height:28px;left:560px;top:34px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:right">보는 동안 시간이 멈춥니다.</div>
+<div class="e sp sp-divider_paper" data-sp=divider_paper data-n="Divider" style="width:984px;height:2px;left:28px;top:84px;"></div>
+<div class="e sp sp-slot_paper" data-sp=slot_paper data-n="FishSlot" style="width:120px;height:120px;left:28px;top:104px;">
+<div class="e im" data-img="sticker/fish_squid" data-n="Picture" style="width:116px;height:116px;left:2px;top:2px;background-image:url(../assets/sticker/fish_squid.png)"></div></div>
+<div class="e t d" data-n="FishName" style="width:340px;height:45px;left:168px;top:104px;font-size:36px;line-height:1.25;color:#12203A;text-align:left">등불오징어</div>
+<div class="e t b" data-n="Temp" style="width:340px;height:28px;left:168px;top:156px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">적정 수온 12~20°C</div>
+<div class="e t b" data-n="Hours" style="width:340px;height:28px;left:168px;top:188px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">활동 시간 밤 19~05시</div>
+<div class="e t x" style="width:100px;height:32px;left:560px;top:112px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">납품</div>
+<div class="e t d" data-n="Delivered" style="width:232px;height:45px;left:780px;top:104px;font-size:36px;line-height:1.25;color:#12203A;text-align:right">16 / 40</div>
+<div class="e sp sp-gauge_track" data-sp=gauge_track data-n="Delivery" style="width:452px;height:28px;left:560px;top:156px;">
+<div class="e sp sp-gauge_fill_yellow" data-sp=gauge_fill_yellow data-n="Fill" style="width:268px;height:22px;left:3px;top:3px;"></div>
+<div class="e sp sp-gauge_fill_orange" data-sp=gauge_fill_orange data-n="Fill1" style="width:178px;height:22px;left:3px;top:3px;"></div></div>
+<div class="e t b" data-n="InHold" style="width:452px;height:28px;left:560px;top:192px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">어창에 8마리 더 있음</div>
+<div class="e sp sp-divider_paper" data-sp=divider_paper data-n="Divider" style="width:984px;height:2px;left:28px;top:244px;"></div>
+<div class="e t x" style="width:100px;height:35px;left:28px;top:264px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">어창</div>
+<div class="e t d" data-n="HoldCount" style="width:224px;height:42px;left:260px;top:258px;font-size:34px;line-height:1.25;color:#12203A;text-align:right">11 / 24</div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell1" style="width:34px;height:34px;left:28px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell2" style="width:34px;height:34px;left:66px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell3" style="width:34px;height:34px;left:104px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell4" style="width:34px;height:34px;left:142px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell5" style="width:34px;height:34px;left:180px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell6" style="width:34px;height:34px;left:218px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell7" style="width:34px;height:34px;left:256px;top:312px;"></div>
+<div class="e sp sp-hold_cell_target" data-sp=hold_cell_target data-n="Cell8" style="width:34px;height:34px;left:294px;top:312px;"></div>
+<div class="e sp sp-hold_cell_fish" data-sp=hold_cell_fish data-n="Cell9" style="width:34px;height:34px;left:332px;top:312px;"></div>
+<div class="e sp sp-hold_cell_fish" data-sp=hold_cell_fish data-n="Cell10" style="width:34px;height:34px;left:370px;top:312px;"></div>
+<div class="e sp sp-hold_cell_fish" data-sp=hold_cell_fish data-n="Cell11" style="width:34px;height:34px;left:408px;top:312px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell12" style="width:34px;height:34px;left:446px;top:312px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell13" style="width:34px;height:34px;left:28px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell14" style="width:34px;height:34px;left:66px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell15" style="width:34px;height:34px;left:104px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell16" style="width:34px;height:34px;left:142px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell17" style="width:34px;height:34px;left:180px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell18" style="width:34px;height:34px;left:218px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell19" style="width:34px;height:34px;left:256px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell20" style="width:34px;height:34px;left:294px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell21" style="width:34px;height:34px;left:332px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell22" style="width:34px;height:34px;left:370px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell23" style="width:34px;height:34px;left:408px;top:350px;"></div>
+<div class="e sp sp-hold_cell_empty" data-sp=hold_cell_empty data-n="Cell24" style="width:34px;height:34px;left:446px;top:350px;"></div>
+<div class="e t x" style="width:160px;height:35px;left:560px;top:264px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">남은 어망</div>
+<div class="e t d" data-n="NetCount" style="width:224px;height:42px;left:788px;top:258px;font-size:34px;line-height:1.25;color:#12203A;text-align:right">3 / 4</div>
+<div class="e sp sp-slot_paper_selected" data-sp=slot_paper_selected data-n="Net1" style="width:107px;height:84px;left:560px;top:306px;">
+<div class="e im" data-img="sticker/gear_net_count" style="width:75px;height:75px;left:16px;top:4px;background-image:url(../assets/sticker/gear_net_count.png)"></div></div>
+<div class="e sp sp-slot_paper_selected" data-sp=slot_paper_selected data-n="Net2" style="width:107px;height:84px;left:675px;top:306px;">
+<div class="e im" data-img="sticker/gear_net_count" style="width:75px;height:75px;left:16px;top:4px;background-image:url(../assets/sticker/gear_net_count.png)"></div></div>
+<div class="e sp sp-slot_paper_selected" data-sp=slot_paper_selected data-n="Net3" style="width:107px;height:84px;left:790px;top:306px;">
+<div class="e im" data-img="sticker/gear_net_count" style="width:75px;height:75px;left:16px;top:4px;background-image:url(../assets/sticker/gear_net_count.png)"></div></div>
+<div class="e sp sp-slot_paper" data-sp=slot_paper data-n="Net4" style="width:107px;height:84px;left:905px;top:306px;">
+<div class="e ic" data-img="icon/icon_net_empty" data-tint="#B9A377" style="width:36px;height:36px;left:36px;top:24px;background:#B9A377;-webkit-mask-image:url(../assets/icon/icon_net_empty.png)"></div></div>
+<div class="e sp sp-divider_paper" data-sp=divider_paper data-n="Divider" style="width:984px;height:2px;left:28px;top:408px;"></div>
+<div class="e t x" style="width:300px;height:35px;left:28px;top:424px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">지금 바다</div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="WaterTemp" style="width:240px;height:128px;left:28px;top:468px;">
+<div class="e ic" data-img="icon/icon_temperature" data-tint="#12203A" style="width:30px;height:30px;left:20px;top:20px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_temperature.png)"></div>
+<div class="e t b" style="width:120px;height:28px;left:60px;top:22px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">수온</div>
+<div class="e t d" data-n="Value" style="width:200px;height:45px;left:20px;top:62px;font-size:36px;line-height:1.25;color:#12203A;text-align:left">16.4°C</div></div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="Wind" style="width:240px;height:128px;left:276px;top:468px;">
+<div class="e ic" data-img="icon/icon_wind" data-tint="#12203A" style="width:30px;height:30px;left:20px;top:20px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_wind.png)"></div>
+<div class="e t b" style="width:120px;height:28px;left:60px;top:22px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">바람</div>
+<div class="e t d" data-n="Value" style="width:200px;height:45px;left:20px;top:62px;font-size:36px;line-height:1.25;color:#12203A;text-align:left">4m/s</div></div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="Wave" style="width:240px;height:128px;left:524px;top:468px;">
+<div class="e ic" data-img="icon/icon_wave" data-tint="#12203A" style="width:30px;height:30px;left:20px;top:20px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_wave.png)"></div>
+<div class="e t b" style="width:120px;height:28px;left:60px;top:22px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">파고</div>
+<div class="e t d" data-n="Value" style="width:200px;height:45px;left:20px;top:62px;font-size:36px;line-height:1.25;color:#12203A;text-align:left">0.5m</div></div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="Visibility" style="width:240px;height:128px;left:772px;top:468px;">
+<div class="e ic" data-img="icon/icon_visibility" data-tint="#12203A" style="width:30px;height:30px;left:20px;top:20px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_visibility.png)"></div>
+<div class="e t b" style="width:120px;height:28px;left:60px;top:22px;font-size:22px;line-height:1.25;color:#6B5A38;text-align:left">시정</div>
+<div class="e t d" data-n="Value" style="width:200px;height:45px;left:20px;top:62px;font-size:36px;line-height:1.25;color:#12203A;text-align:left">10km</div></div>
+<div class="e t x" style="width:300px;height:35px;left:28px;top:612px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">날씨 예보</div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="Forecast1" style="width:320px;height:92px;left:28px;top:654px;">
+<div class="e ic" data-img="icon/icon_weather_sunny" data-tint="#12203A" data-n="Icon" style="width:44px;height:44px;left:20px;top:22px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_weather_sunny.png)"></div>
+<div class="e t b" data-n="Time" style="width:220px;height:25px;left:80px;top:14px;font-size:20px;line-height:1.25;color:#6B5A38;text-align:left">지금</div>
+<div class="e t x" data-n="Weather" style="width:220px;height:35px;left:80px;top:42px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">맑음</div></div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="Forecast2" style="width:320px;height:92px;left:360px;top:654px;">
+<div class="e ic" data-img="icon/icon_weather_rain" data-tint="#12203A" data-n="Icon" style="width:44px;height:44px;left:20px;top:22px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_weather_rain.png)"></div>
+<div class="e t b" data-n="Time" style="width:220px;height:25px;left:80px;top:14px;font-size:20px;line-height:1.25;color:#6B5A38;text-align:left">18시부터</div>
+<div class="e t x" data-n="Weather" style="width:220px;height:35px;left:80px;top:42px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">비</div></div>
+<div class="e sp sp-panel_paper_inset" data-sp=panel_paper_inset data-n="Forecast3" style="width:320px;height:92px;left:692px;top:654px;">
+<div class="e ic" data-img="icon/icon_weather_rain" data-tint="#12203A" data-n="Icon" style="width:44px;height:44px;left:20px;top:22px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_weather_rain.png)"></div>
+<div class="e t b" data-n="Time" style="width:220px;height:25px;left:80px;top:14px;font-size:20px;line-height:1.25;color:#6B5A38;text-align:left">00시부터</div>
+<div class="e t x" data-n="Weather" style="width:220px;height:35px;left:80px;top:42px;font-size:28px;line-height:1.25;color:#12203A;text-align:left">비</div></div></div></div></body></html>

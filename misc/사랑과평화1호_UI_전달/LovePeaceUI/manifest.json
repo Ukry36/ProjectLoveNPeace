@@ -1,0 +1,2194 @@
+{
+ "scale": 2,
+ "note": "sprite는 2배 크기로 그렸다. border는 이미지 픽셀 기준 [위, 오른쪽, 아래, 왼쪽]. 화면에서는 절반 크기로 쓴다",
+ "sprites": [
+  {
+   "name": "panel_plate",
+   "file": "assets/sprite/panel_plate.png",
+   "w": 128,
+   "h": 128,
+   "border": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "type": "sliced",
+   "use": "HUD와 팝업 기본 판 (도장한 철판)"
+  },
+  {
+   "name": "panel_plate_alert",
+   "file": "assets/sprite/panel_plate_alert.png",
+   "w": 128,
+   "h": 128,
+   "border": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "type": "sliced",
+   "use": "위험 알림 판"
+  },
+  {
+   "name": "panel_inset",
+   "file": "assets/sprite/panel_inset.png",
+   "w": 64,
+   "h": 64,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "판 안에 파인 칸"
+  },
+  {
+   "name": "panel_paper",
+   "file": "assets/sprite/panel_paper.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "type": "sliced",
+   "use": "계약서, 도감, 설명 종이 판"
+  },
+  {
+   "name": "panel_paper_inset",
+   "file": "assets/sprite/panel_paper_inset.png",
+   "w": 64,
+   "h": 64,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "종이 안의 칸"
+  },
+  {
+   "name": "receipt_body",
+   "file": "assets/sprite/receipt_body.png",
+   "w": 64,
+   "h": 64,
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "type": "sliced",
+   "use": "영수증 몸통 (위아래에 톱니를 붙인다)"
+  },
+  {
+   "name": "receipt_edge",
+   "file": "assets/sprite/receipt_edge.png",
+   "w": 32,
+   "h": 20,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "repeat",
+   "use": "영수증 아래 톱니. 가로로 반복"
+  },
+  {
+   "name": "receipt_edge_top",
+   "file": "assets/sprite/receipt_edge_top.png",
+   "w": 32,
+   "h": 20,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "repeat",
+   "use": "영수증 위 톱니. 가로로 반복"
+  },
+  {
+   "name": "divider_paper",
+   "file": "assets/sprite/divider_paper.png",
+   "w": 24,
+   "h": 4,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "repeat",
+   "use": "종이 점선 구분선. 가로로 반복"
+  },
+  {
+   "name": "divider_plate",
+   "file": "assets/sprite/divider_plate.png",
+   "w": 24,
+   "h": 4,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "repeat",
+   "use": "판 점선 구분선. 가로로 반복"
+  },
+  {
+   "name": "button_primary_normal",
+   "file": "assets/sprite/button_primary_normal.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 primary 상태 normal"
+  },
+  {
+   "name": "button_primary_hover",
+   "file": "assets/sprite/button_primary_hover.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 primary 상태 hover"
+  },
+  {
+   "name": "button_primary_pressed",
+   "file": "assets/sprite/button_primary_pressed.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 primary 상태 pressed"
+  },
+  {
+   "name": "button_primary_disabled",
+   "file": "assets/sprite/button_primary_disabled.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 primary 상태 disabled"
+  },
+  {
+   "name": "button_secondary_normal",
+   "file": "assets/sprite/button_secondary_normal.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 secondary 상태 normal"
+  },
+  {
+   "name": "button_secondary_hover",
+   "file": "assets/sprite/button_secondary_hover.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 secondary 상태 hover"
+  },
+  {
+   "name": "button_secondary_pressed",
+   "file": "assets/sprite/button_secondary_pressed.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 secondary 상태 pressed"
+  },
+  {
+   "name": "button_secondary_disabled",
+   "file": "assets/sprite/button_secondary_disabled.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 secondary 상태 disabled"
+  },
+  {
+   "name": "button_paper_normal",
+   "file": "assets/sprite/button_paper_normal.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 paper 상태 normal"
+  },
+  {
+   "name": "button_paper_hover",
+   "file": "assets/sprite/button_paper_hover.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 paper 상태 hover"
+  },
+  {
+   "name": "button_paper_pressed",
+   "file": "assets/sprite/button_paper_pressed.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 paper 상태 pressed"
+  },
+  {
+   "name": "button_paper_disabled",
+   "file": "assets/sprite/button_paper_disabled.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 paper 상태 disabled"
+  },
+  {
+   "name": "button_danger_normal",
+   "file": "assets/sprite/button_danger_normal.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 danger 상태 normal"
+  },
+  {
+   "name": "button_danger_hover",
+   "file": "assets/sprite/button_danger_hover.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 danger 상태 hover"
+  },
+  {
+   "name": "button_danger_pressed",
+   "file": "assets/sprite/button_danger_pressed.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 danger 상태 pressed"
+  },
+  {
+   "name": "button_danger_disabled",
+   "file": "assets/sprite/button_danger_disabled.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "버튼 danger 상태 disabled"
+  },
+  {
+   "name": "tab_on",
+   "file": "assets/sprite/tab_on.png",
+   "w": 96,
+   "h": 72,
+   "border": [
+    32,
+    24,
+    8,
+    24
+   ],
+   "type": "sliced",
+   "use": "탭 on"
+  },
+  {
+   "name": "tab_off",
+   "file": "assets/sprite/tab_off.png",
+   "w": 96,
+   "h": 72,
+   "border": [
+    32,
+    24,
+    8,
+    24
+   ],
+   "type": "sliced",
+   "use": "탭 off"
+  },
+  {
+   "name": "slot_empty",
+   "file": "assets/sprite/slot_empty.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "빈 장비 칸"
+  },
+  {
+   "name": "slot_filled",
+   "file": "assets/sprite/slot_filled.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "채운 칸"
+  },
+  {
+   "name": "slot_selected",
+   "file": "assets/sprite/slot_selected.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "고른 칸"
+  },
+  {
+   "name": "slot_paper",
+   "file": "assets/sprite/slot_paper.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "종이 위 그림 칸"
+  },
+  {
+   "name": "slot_paper_selected",
+   "file": "assets/sprite/slot_paper_selected.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "종이 위 고른 칸"
+  },
+  {
+   "name": "focus_frame",
+   "file": "assets/sprite/focus_frame.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "type": "sliced",
+   "use": "키보드로 고른 항목 테두리"
+  },
+  {
+   "name": "gauge_track",
+   "file": "assets/sprite/gauge_track.png",
+   "w": 48,
+   "h": 32,
+   "border": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "type": "sliced",
+   "use": "게이지 바탕"
+  },
+  {
+   "name": "gauge_fill_green",
+   "file": "assets/sprite/gauge_fill_green.png",
+   "w": 32,
+   "h": 24,
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "type": "sliced",
+   "use": "게이지 채움 green"
+  },
+  {
+   "name": "gauge_fill_yellow",
+   "file": "assets/sprite/gauge_fill_yellow.png",
+   "w": 32,
+   "h": 24,
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "type": "sliced",
+   "use": "게이지 채움 yellow"
+  },
+  {
+   "name": "gauge_fill_red",
+   "file": "assets/sprite/gauge_fill_red.png",
+   "w": 32,
+   "h": 24,
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "type": "sliced",
+   "use": "게이지 채움 red"
+  },
+  {
+   "name": "gauge_fill_blue",
+   "file": "assets/sprite/gauge_fill_blue.png",
+   "w": 32,
+   "h": 24,
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "type": "sliced",
+   "use": "게이지 채움 blue"
+  },
+  {
+   "name": "gauge_fill_orange",
+   "file": "assets/sprite/gauge_fill_orange.png",
+   "w": 32,
+   "h": 24,
+   "border": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "type": "sliced",
+   "use": "게이지 채움 orange"
+  },
+  {
+   "name": "hold_cell_empty",
+   "file": "assets/sprite/hold_cell_empty.png",
+   "w": 32,
+   "h": 32,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "어창 한 칸 empty"
+  },
+  {
+   "name": "hold_cell_fish",
+   "file": "assets/sprite/hold_cell_fish.png",
+   "w": 32,
+   "h": 32,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "어창 한 칸 fish"
+  },
+  {
+   "name": "hold_cell_target",
+   "file": "assets/sprite/hold_cell_target.png",
+   "w": 32,
+   "h": 32,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "어창 한 칸 target"
+  },
+  {
+   "name": "keycap",
+   "file": "assets/sprite/keycap.png",
+   "w": 64,
+   "h": 64,
+   "border": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "type": "sliced",
+   "use": "키 안내 (글자는 따로 얹기)"
+  },
+  {
+   "name": "chip_navy",
+   "file": "assets/sprite/chip_navy.png",
+   "w": 64,
+   "h": 56,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "작은 표 (어두움)"
+  },
+  {
+   "name": "chip_paper",
+   "file": "assets/sprite/chip_paper.png",
+   "w": 64,
+   "h": 56,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "작은 표 (종이)"
+  },
+  {
+   "name": "chip_good",
+   "file": "assets/sprite/chip_good.png",
+   "w": 64,
+   "h": 56,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "지금 가능 표"
+  },
+  {
+   "name": "chip_bad",
+   "file": "assets/sprite/chip_bad.png",
+   "w": 64,
+   "h": 56,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "부족, 위험 표"
+  },
+  {
+   "name": "chip_orange",
+   "file": "assets/sprite/chip_orange.png",
+   "w": 64,
+   "h": 56,
+   "border": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "type": "sliced",
+   "use": "강조 표"
+  },
+  {
+   "name": "toast",
+   "file": "assets/sprite/toast.png",
+   "w": 128,
+   "h": 96,
+   "border": [
+    40,
+    48,
+    40,
+    48
+   ],
+   "type": "sliced",
+   "use": "상단 알림"
+  },
+  {
+   "name": "toast_alert",
+   "file": "assets/sprite/toast_alert.png",
+   "w": 128,
+   "h": 96,
+   "border": [
+    40,
+    48,
+    40,
+    48
+   ],
+   "type": "sliced",
+   "use": "상단 위험 알림"
+  },
+  {
+   "name": "subtitle_bar",
+   "file": "assets/sprite/subtitle_bar.png",
+   "w": 64,
+   "h": 64,
+   "border": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "type": "sliced",
+   "use": "하단 자막 바탕"
+  },
+  {
+   "name": "name_tag",
+   "file": "assets/sprite/name_tag.png",
+   "w": 80,
+   "h": 56,
+   "border": [
+    16,
+    24,
+    16,
+    8
+   ],
+   "type": "sliced",
+   "use": "말하는 사람 이름표"
+  },
+  {
+   "name": "checkbox_off",
+   "file": "assets/sprite/checkbox_off.png",
+   "w": 56,
+   "h": 56,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "체크 꺼짐"
+  },
+  {
+   "name": "checkbox_on",
+   "file": "assets/sprite/checkbox_on.png",
+   "w": 56,
+   "h": 56,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "체크 켜짐"
+  },
+  {
+   "name": "slider_track",
+   "file": "assets/sprite/slider_track.png",
+   "w": 48,
+   "h": 24,
+   "border": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "type": "sliced",
+   "use": "슬라이더 바탕"
+  },
+  {
+   "name": "slider_knob",
+   "file": "assets/sprite/slider_knob.png",
+   "w": 48,
+   "h": 64,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "슬라이더 손잡이"
+  },
+  {
+   "name": "scroll_track",
+   "file": "assets/sprite/scroll_track.png",
+   "w": 24,
+   "h": 48,
+   "border": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "type": "sliced",
+   "use": "스크롤 바탕"
+  },
+  {
+   "name": "scroll_thumb",
+   "file": "assets/sprite/scroll_thumb.png",
+   "w": 24,
+   "h": 48,
+   "border": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "type": "sliced",
+   "use": "스크롤 손잡이"
+  },
+  {
+   "name": "map_frame",
+   "file": "assets/sprite/map_frame.png",
+   "w": 160,
+   "h": 160,
+   "border": [
+    56,
+    56,
+    56,
+    56
+   ],
+   "type": "sliced",
+   "use": "지도 테두리 (가운데 뚫림)"
+  },
+  {
+   "name": "danger_edge",
+   "file": "assets/sprite/danger_edge.png",
+   "w": 256,
+   "h": 256,
+   "border": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "type": "sliced",
+   "use": "침몰 위험. 화면 가장자리 전체에 깐다"
+  },
+  {
+   "name": "port_label",
+   "file": "assets/sprite/port_label.png",
+   "w": 80,
+   "h": 52,
+   "border": [
+    18,
+    18,
+    18,
+    18
+   ],
+   "type": "sliced",
+   "use": "지도 항구 이름표"
+  },
+  {
+   "name": "stamp_frame",
+   "file": "assets/sprite/stamp_frame.png",
+   "w": 240,
+   "h": 144,
+   "border": [
+    48,
+    48,
+    48,
+    48
+   ],
+   "type": "sliced",
+   "use": "도장 테두리. 7도 기울여 쓴다"
+  },
+  {
+   "name": "stamp_frame_navy",
+   "file": "assets/sprite/stamp_frame_navy.png",
+   "w": 240,
+   "h": 144,
+   "border": [
+    48,
+    48,
+    48,
+    48
+   ],
+   "type": "sliced",
+   "use": "도장 테두리. 7도 기울여 쓴다"
+  },
+  {
+   "name": "hatch_tile",
+   "file": "assets/sprite/hatch_tile.png",
+   "w": 32,
+   "h": 32,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "repeat",
+   "use": "적정 수온 빗금. 가로세로 반복"
+  },
+  {
+   "name": "white",
+   "file": "assets/sprite/white.png",
+   "w": 8,
+   "h": 8,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "색 채우기용 흰 점"
+  },
+  {
+   "name": "reticle_net_ok",
+   "file": "assets/sprite/reticle_net_ok.png",
+   "w": 512,
+   "h": 512,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "어망 조준 범위 ok. 바다 면에 눕혀 쓴다"
+  },
+  {
+   "name": "reticle_net_blocked",
+   "file": "assets/sprite/reticle_net_blocked.png",
+   "w": 512,
+   "h": 512,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "어망 조준 범위 blocked. 바다 면에 눕혀 쓴다"
+  },
+  {
+   "name": "reticle_harpoon",
+   "file": "assets/sprite/reticle_harpoon.png",
+   "w": 128,
+   "h": 128,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "작살 조준점"
+  },
+  {
+   "name": "enemy_arrow",
+   "file": "assets/sprite/enemy_arrow.png",
+   "w": 160,
+   "h": 160,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "화면 밖 적 방향. 위쪽이 기준이고 돌려 쓴다"
+  },
+  {
+   "name": "port_arrow",
+   "file": "assets/sprite/port_arrow.png",
+   "w": 160,
+   "h": 160,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "화면 밖 항구 방향. 위쪽이 기준이고 돌려 쓴다"
+  },
+  {
+   "name": "compass_dial",
+   "file": "assets/sprite/compass_dial.png",
+   "w": 160,
+   "h": 160,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "풍향판"
+  },
+  {
+   "name": "compass_needle",
+   "file": "assets/sprite/compass_needle.png",
+   "w": 160,
+   "h": 160,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "풍향 바늘. 위쪽이 기준"
+  },
+  {
+   "name": "temp_ramp",
+   "file": "assets/sprite/temp_ramp.png",
+   "w": 512,
+   "h": 32,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "수온 색 띠. 왼쪽 2도, 오른쪽 30도"
+  },
+  {
+   "name": "marker_player",
+   "file": "assets/sprite/marker_player.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "내 배. 위쪽이 기준"
+  },
+  {
+   "name": "marker_enemy",
+   "file": "assets/sprite/marker_enemy.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "불법어선"
+  },
+  {
+   "name": "marker_storm",
+   "file": "assets/sprite/marker_storm.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "태풍, 용오름 위험 구역"
+  },
+  {
+   "name": "marker_fog",
+   "file": "assets/sprite/marker_fog.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "해무 구역"
+  },
+  {
+   "name": "marker_recommended",
+   "file": "assets/sprite/marker_recommended.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "권장 항구"
+  },
+  {
+   "name": "marker_goal",
+   "file": "assets/sprite/marker_goal.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "목표 어종이 있을 만한 곳"
+  },
+  {
+   "name": "marker_port_incheon",
+   "file": "assets/sprite/marker_port_incheon.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 incheon"
+  },
+  {
+   "name": "marker_port_mokpo",
+   "file": "assets/sprite/marker_port_mokpo.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 mokpo"
+  },
+  {
+   "name": "marker_port_yeosu",
+   "file": "assets/sprite/marker_port_yeosu.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 yeosu"
+  },
+  {
+   "name": "marker_port_busan",
+   "file": "assets/sprite/marker_port_busan.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 busan"
+  },
+  {
+   "name": "marker_port_pohang",
+   "file": "assets/sprite/marker_port_pohang.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 pohang"
+  },
+  {
+   "name": "marker_port_sokcho",
+   "file": "assets/sprite/marker_port_sokcho.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 sokcho"
+  },
+  {
+   "name": "marker_port_jeju",
+   "file": "assets/sprite/marker_port_jeju.png",
+   "w": 96,
+   "h": 96,
+   "border": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "type": "simple",
+   "use": "항구 등대 jeju"
+  }
+ ],
+ "icons": [
+  {
+   "name": "icon_hull",
+   "file": "assets/icon/icon_hull.png",
+   "svg": "assets/svg/icon/icon_hull.svg"
+  },
+  {
+   "name": "icon_hold",
+   "file": "assets/icon/icon_hold.png",
+   "svg": "assets/svg/icon/icon_hold.svg"
+  },
+  {
+   "name": "icon_net",
+   "file": "assets/icon/icon_net.png",
+   "svg": "assets/svg/icon/icon_net.svg"
+  },
+  {
+   "name": "icon_harpoon",
+   "file": "assets/icon/icon_harpoon.png",
+   "svg": "assets/svg/icon/icon_harpoon.svg"
+  },
+  {
+   "name": "icon_resource",
+   "file": "assets/icon/icon_resource.png",
+   "svg": "assets/svg/icon/icon_resource.svg"
+  },
+  {
+   "name": "icon_fish",
+   "file": "assets/icon/icon_fish.png",
+   "svg": "assets/svg/icon/icon_fish.svg"
+  },
+  {
+   "name": "icon_speed",
+   "file": "assets/icon/icon_speed.png",
+   "svg": "assets/svg/icon/icon_speed.svg"
+  },
+  {
+   "name": "icon_clock",
+   "file": "assets/icon/icon_clock.png",
+   "svg": "assets/svg/icon/icon_clock.svg"
+  },
+  {
+   "name": "icon_day",
+   "file": "assets/icon/icon_day.png",
+   "svg": "assets/svg/icon/icon_day.svg"
+  },
+  {
+   "name": "icon_temperature",
+   "file": "assets/icon/icon_temperature.png",
+   "svg": "assets/svg/icon/icon_temperature.svg"
+  },
+  {
+   "name": "icon_wind",
+   "file": "assets/icon/icon_wind.png",
+   "svg": "assets/svg/icon/icon_wind.svg"
+  },
+  {
+   "name": "icon_wave",
+   "file": "assets/icon/icon_wave.png",
+   "svg": "assets/svg/icon/icon_wave.svg"
+  },
+  {
+   "name": "icon_visibility",
+   "file": "assets/icon/icon_visibility.png",
+   "svg": "assets/svg/icon/icon_visibility.svg"
+  },
+  {
+   "name": "icon_time_dawn",
+   "file": "assets/icon/icon_time_dawn.png",
+   "svg": "assets/svg/icon/icon_time_dawn.svg"
+  },
+  {
+   "name": "icon_time_morning",
+   "file": "assets/icon/icon_time_morning.png",
+   "svg": "assets/svg/icon/icon_time_morning.svg"
+  },
+  {
+   "name": "icon_time_day",
+   "file": "assets/icon/icon_time_day.png",
+   "svg": "assets/svg/icon/icon_time_day.svg"
+  },
+  {
+   "name": "icon_time_dusk",
+   "file": "assets/icon/icon_time_dusk.png",
+   "svg": "assets/svg/icon/icon_time_dusk.svg"
+  },
+  {
+   "name": "icon_time_night",
+   "file": "assets/icon/icon_time_night.png",
+   "svg": "assets/svg/icon/icon_time_night.svg"
+  },
+  {
+   "name": "icon_time_all",
+   "file": "assets/icon/icon_time_all.png",
+   "svg": "assets/svg/icon/icon_time_all.svg"
+  },
+  {
+   "name": "icon_weather_sunny",
+   "file": "assets/icon/icon_weather_sunny.png",
+   "svg": "assets/svg/icon/icon_weather_sunny.svg"
+  },
+  {
+   "name": "icon_weather_rain",
+   "file": "assets/icon/icon_weather_rain.png",
+   "svg": "assets/svg/icon/icon_weather_rain.svg"
+  },
+  {
+   "name": "icon_weather_fog",
+   "file": "assets/icon/icon_weather_fog.png",
+   "svg": "assets/svg/icon/icon_weather_fog.svg"
+  },
+  {
+   "name": "icon_weather_typhoon",
+   "file": "assets/icon/icon_weather_typhoon.png",
+   "svg": "assets/svg/icon/icon_weather_typhoon.svg"
+  },
+  {
+   "name": "icon_season_spring",
+   "file": "assets/icon/icon_season_spring.png",
+   "svg": "assets/svg/icon/icon_season_spring.svg"
+  },
+  {
+   "name": "icon_season_summer",
+   "file": "assets/icon/icon_season_summer.png",
+   "svg": "assets/svg/icon/icon_season_summer.svg"
+  },
+  {
+   "name": "icon_season_autumn",
+   "file": "assets/icon/icon_season_autumn.png",
+   "svg": "assets/svg/icon/icon_season_autumn.svg"
+  },
+  {
+   "name": "icon_season_winter",
+   "file": "assets/icon/icon_season_winter.png",
+   "svg": "assets/svg/icon/icon_season_winter.svg"
+  },
+  {
+   "name": "icon_port",
+   "file": "assets/icon/icon_port.png",
+   "svg": "assets/svg/icon/icon_port.svg"
+  },
+  {
+   "name": "icon_map",
+   "file": "assets/icon/icon_map.png",
+   "svg": "assets/svg/icon/icon_map.svg"
+  },
+  {
+   "name": "icon_book",
+   "file": "assets/icon/icon_book.png",
+   "svg": "assets/svg/icon/icon_book.svg"
+  },
+  {
+   "name": "icon_range",
+   "file": "assets/icon/icon_range.png",
+   "svg": "assets/svg/icon/icon_range.svg"
+  },
+  {
+   "name": "icon_repair",
+   "file": "assets/icon/icon_repair.png",
+   "svg": "assets/svg/icon/icon_repair.svg"
+  },
+  {
+   "name": "icon_sell",
+   "file": "assets/icon/icon_sell.png",
+   "svg": "assets/svg/icon/icon_sell.svg"
+  },
+  {
+   "name": "icon_deliver",
+   "file": "assets/icon/icon_deliver.png",
+   "svg": "assets/svg/icon/icon_deliver.svg"
+  },
+  {
+   "name": "icon_supply",
+   "file": "assets/icon/icon_supply.png",
+   "svg": "assets/svg/icon/icon_supply.svg"
+  },
+  {
+   "name": "icon_sail",
+   "file": "assets/icon/icon_sail.png",
+   "svg": "assets/svg/icon/icon_sail.svg"
+  },
+  {
+   "name": "icon_retry",
+   "file": "assets/icon/icon_retry.png",
+   "svg": "assets/svg/icon/icon_retry.svg"
+  },
+  {
+   "name": "icon_next",
+   "file": "assets/icon/icon_next.png",
+   "svg": "assets/svg/icon/icon_next.svg"
+  },
+  {
+   "name": "icon_back",
+   "file": "assets/icon/icon_back.png",
+   "svg": "assets/svg/icon/icon_back.svg"
+  },
+  {
+   "name": "icon_pause",
+   "file": "assets/icon/icon_pause.png",
+   "svg": "assets/svg/icon/icon_pause.svg"
+  },
+  {
+   "name": "icon_play",
+   "file": "assets/icon/icon_play.png",
+   "svg": "assets/svg/icon/icon_play.svg"
+  },
+  {
+   "name": "icon_settings",
+   "file": "assets/icon/icon_settings.png",
+   "svg": "assets/svg/icon/icon_settings.svg"
+  },
+  {
+   "name": "icon_sound",
+   "file": "assets/icon/icon_sound.png",
+   "svg": "assets/svg/icon/icon_sound.svg"
+  },
+  {
+   "name": "icon_sound_off",
+   "file": "assets/icon/icon_sound_off.png",
+   "svg": "assets/svg/icon/icon_sound_off.svg"
+  },
+  {
+   "name": "icon_music",
+   "file": "assets/icon/icon_music.png",
+   "svg": "assets/svg/icon/icon_music.svg"
+  },
+  {
+   "name": "icon_close",
+   "file": "assets/icon/icon_close.png",
+   "svg": "assets/svg/icon/icon_close.svg"
+  },
+  {
+   "name": "icon_check",
+   "file": "assets/icon/icon_check.png",
+   "svg": "assets/svg/icon/icon_check.svg"
+  },
+  {
+   "name": "icon_lock",
+   "file": "assets/icon/icon_lock.png",
+   "svg": "assets/svg/icon/icon_lock.svg"
+  },
+  {
+   "name": "icon_plus",
+   "file": "assets/icon/icon_plus.png",
+   "svg": "assets/svg/icon/icon_plus.svg"
+  },
+  {
+   "name": "icon_minus",
+   "file": "assets/icon/icon_minus.png",
+   "svg": "assets/svg/icon/icon_minus.svg"
+  },
+  {
+   "name": "icon_up",
+   "file": "assets/icon/icon_up.png",
+   "svg": "assets/svg/icon/icon_up.svg"
+  },
+  {
+   "name": "icon_home",
+   "file": "assets/icon/icon_home.png",
+   "svg": "assets/svg/icon/icon_home.svg"
+  },
+  {
+   "name": "icon_quit",
+   "file": "assets/icon/icon_quit.png",
+   "svg": "assets/svg/icon/icon_quit.svg"
+  },
+  {
+   "name": "icon_info",
+   "file": "assets/icon/icon_info.png",
+   "svg": "assets/svg/icon/icon_info.svg"
+  },
+  {
+   "name": "icon_warning",
+   "file": "assets/icon/icon_warning.png",
+   "svg": "assets/svg/icon/icon_warning.svg"
+  },
+  {
+   "name": "icon_save",
+   "file": "assets/icon/icon_save.png",
+   "svg": "assets/svg/icon/icon_save.svg"
+  },
+  {
+   "name": "icon_skip",
+   "file": "assets/icon/icon_skip.png",
+   "svg": "assets/svg/icon/icon_skip.svg"
+  },
+  {
+   "name": "icon_trophy",
+   "file": "assets/icon/icon_trophy.png",
+   "svg": "assets/svg/icon/icon_trophy.svg"
+  },
+  {
+   "name": "icon_mouse_left",
+   "file": "assets/icon/icon_mouse_left.png",
+   "svg": "assets/svg/icon/icon_mouse_left.svg"
+  },
+  {
+   "name": "icon_mouse_right",
+   "file": "assets/icon/icon_mouse_right.png",
+   "svg": "assets/svg/icon/icon_mouse_right.svg"
+  },
+  {
+   "name": "icon_mouse_wheel",
+   "file": "assets/icon/icon_mouse_wheel.png",
+   "svg": "assets/svg/icon/icon_mouse_wheel.svg"
+  },
+  {
+   "name": "icon_enemy_boat",
+   "file": "assets/icon/icon_enemy_boat.png",
+   "svg": "assets/svg/icon/icon_enemy_boat.svg"
+  },
+  {
+   "name": "icon_stolen",
+   "file": "assets/icon/icon_stolen.png",
+   "svg": "assets/svg/icon/icon_stolen.svg"
+  },
+  {
+   "name": "icon_shark",
+   "file": "assets/icon/icon_shark.png",
+   "svg": "assets/svg/icon/icon_shark.svg"
+  },
+  {
+   "name": "icon_kraken",
+   "file": "assets/icon/icon_kraken.png",
+   "svg": "assets/svg/icon/icon_kraken.svg"
+  },
+  {
+   "name": "icon_whirlpool",
+   "file": "assets/icon/icon_whirlpool.png",
+   "svg": "assets/svg/icon/icon_whirlpool.svg"
+  },
+  {
+   "name": "icon_waterspout",
+   "file": "assets/icon/icon_waterspout.png",
+   "svg": "assets/svg/icon/icon_waterspout.svg"
+  },
+  {
+   "name": "icon_lightning",
+   "file": "assets/icon/icon_lightning.png",
+   "svg": "assets/svg/icon/icon_lightning.svg"
+  },
+  {
+   "name": "icon_fine",
+   "file": "assets/icon/icon_fine.png",
+   "svg": "assets/svg/icon/icon_fine.svg"
+  },
+  {
+   "name": "icon_net_empty",
+   "file": "assets/icon/icon_net_empty.png",
+   "svg": "assets/svg/icon/icon_net_empty.svg"
+  },
+  {
+   "name": "icon_compass",
+   "file": "assets/icon/icon_compass.png",
+   "svg": "assets/svg/icon/icon_compass.svg"
+  },
+  {
+   "name": "icon_ship",
+   "file": "assets/icon/icon_ship.png",
+   "svg": "assets/svg/icon/icon_ship.svg"
+  },
+  {
+   "name": "icon_captain",
+   "file": "assets/icon/icon_captain.png",
+   "svg": "assets/svg/icon/icon_captain.svg"
+  }
+ ],
+ "illust": [
+  {
+   "name": "boat_enemy_1",
+   "kind": "illust",
+   "file": "assets/illust/boat_enemy_1.png"
+  },
+  {
+   "name": "boat_enemy_2",
+   "kind": "illust",
+   "file": "assets/illust/boat_enemy_2.png"
+  },
+  {
+   "name": "boat_enemy_3",
+   "kind": "illust",
+   "file": "assets/illust/boat_enemy_3.png"
+  },
+  {
+   "name": "boat_player_1",
+   "kind": "illust",
+   "file": "assets/illust/boat_player_1.png"
+  },
+  {
+   "name": "boat_player_2",
+   "kind": "illust",
+   "file": "assets/illust/boat_player_2.png"
+  },
+  {
+   "name": "boat_player_3",
+   "kind": "illust",
+   "file": "assets/illust/boat_player_3.png"
+  },
+  {
+   "name": "event_lightning",
+   "kind": "illust",
+   "file": "assets/illust/event_lightning.png"
+  },
+  {
+   "name": "event_typhoon",
+   "kind": "illust",
+   "file": "assets/illust/event_typhoon.png"
+  },
+  {
+   "name": "event_waterspout",
+   "kind": "illust",
+   "file": "assets/illust/event_waterspout.png"
+  },
+  {
+   "name": "event_whirlpool",
+   "kind": "illust",
+   "file": "assets/illust/event_whirlpool.png"
+  },
+  {
+   "name": "fish_anchovy",
+   "kind": "illust",
+   "file": "assets/illust/fish_anchovy.png"
+  },
+  {
+   "name": "fish_cod",
+   "kind": "illust",
+   "file": "assets/illust/fish_cod.png"
+  },
+  {
+   "name": "fish_crab",
+   "kind": "illust",
+   "file": "assets/illust/fish_crab.png"
+  },
+  {
+   "name": "fish_croaker",
+   "kind": "illust",
+   "file": "assets/illust/fish_croaker.png"
+  },
+  {
+   "name": "fish_flounder",
+   "kind": "illust",
+   "file": "assets/illust/fish_flounder.png"
+  },
+  {
+   "name": "fish_horse_mackerel",
+   "kind": "illust",
+   "file": "assets/illust/fish_horse_mackerel.png"
+  },
+  {
+   "name": "fish_mackerel",
+   "kind": "illust",
+   "file": "assets/illust/fish_mackerel.png"
+  },
+  {
+   "name": "fish_monkfish",
+   "kind": "illust",
+   "file": "assets/illust/fish_monkfish.png"
+  },
+  {
+   "name": "fish_octopus",
+   "kind": "illust",
+   "file": "assets/illust/fish_octopus.png"
+  },
+  {
+   "name": "fish_puffer",
+   "kind": "illust",
+   "file": "assets/illust/fish_puffer.png"
+  },
+  {
+   "name": "fish_rockfish",
+   "kind": "illust",
+   "file": "assets/illust/fish_rockfish.png"
+  },
+  {
+   "name": "fish_shark",
+   "kind": "illust",
+   "file": "assets/illust/fish_shark.png"
+  },
+  {
+   "name": "fish_shrimp",
+   "kind": "illust",
+   "file": "assets/illust/fish_shrimp.png"
+  },
+  {
+   "name": "fish_sole",
+   "kind": "illust",
+   "file": "assets/illust/fish_sole.png"
+  },
+  {
+   "name": "fish_squid",
+   "kind": "illust",
+   "file": "assets/illust/fish_squid.png"
+  },
+  {
+   "name": "fish_sunfish",
+   "kind": "illust",
+   "file": "assets/illust/fish_sunfish.png"
+  },
+  {
+   "name": "fish_tuna",
+   "kind": "illust",
+   "file": "assets/illust/fish_tuna.png"
+  },
+  {
+   "name": "fish_turtle",
+   "kind": "illust",
+   "file": "assets/illust/fish_turtle.png"
+  },
+  {
+   "name": "gear_engine",
+   "kind": "illust",
+   "file": "assets/illust/gear_engine.png"
+  },
+  {
+   "name": "gear_harpoon_damage",
+   "kind": "illust",
+   "file": "assets/illust/gear_harpoon_damage.png"
+  },
+  {
+   "name": "gear_harpoon_speed",
+   "kind": "illust",
+   "file": "assets/illust/gear_harpoon_speed.png"
+  },
+  {
+   "name": "gear_hold",
+   "kind": "illust",
+   "file": "assets/illust/gear_hold.png"
+  },
+  {
+   "name": "gear_lamp",
+   "kind": "illust",
+   "file": "assets/illust/gear_lamp.png"
+  },
+  {
+   "name": "gear_net_count",
+   "kind": "illust",
+   "file": "assets/illust/gear_net_count.png"
+  },
+  {
+   "name": "gear_net_range",
+   "kind": "illust",
+   "file": "assets/illust/gear_net_range.png"
+  },
+  {
+   "name": "port_busan",
+   "kind": "illust",
+   "file": "assets/illust/port_busan.png"
+  },
+  {
+   "name": "port_incheon",
+   "kind": "illust",
+   "file": "assets/illust/port_incheon.png"
+  },
+  {
+   "name": "port_jeju",
+   "kind": "illust",
+   "file": "assets/illust/port_jeju.png"
+  },
+  {
+   "name": "port_mokpo",
+   "kind": "illust",
+   "file": "assets/illust/port_mokpo.png"
+  },
+  {
+   "name": "port_pohang",
+   "kind": "illust",
+   "file": "assets/illust/port_pohang.png"
+  },
+  {
+   "name": "port_sokcho",
+   "kind": "illust",
+   "file": "assets/illust/port_sokcho.png"
+  },
+  {
+   "name": "port_yeosu",
+   "kind": "illust",
+   "file": "assets/illust/port_yeosu.png"
+  },
+  {
+   "name": "boat_enemy_1",
+   "kind": "sticker",
+   "file": "assets/sticker/boat_enemy_1.png"
+  },
+  {
+   "name": "boat_enemy_2",
+   "kind": "sticker",
+   "file": "assets/sticker/boat_enemy_2.png"
+  },
+  {
+   "name": "boat_enemy_3",
+   "kind": "sticker",
+   "file": "assets/sticker/boat_enemy_3.png"
+  },
+  {
+   "name": "boat_player_1",
+   "kind": "sticker",
+   "file": "assets/sticker/boat_player_1.png"
+  },
+  {
+   "name": "boat_player_2",
+   "kind": "sticker",
+   "file": "assets/sticker/boat_player_2.png"
+  },
+  {
+   "name": "boat_player_3",
+   "kind": "sticker",
+   "file": "assets/sticker/boat_player_3.png"
+  },
+  {
+   "name": "event_lightning",
+   "kind": "sticker",
+   "file": "assets/sticker/event_lightning.png"
+  },
+  {
+   "name": "event_typhoon",
+   "kind": "sticker",
+   "file": "assets/sticker/event_typhoon.png"
+  },
+  {
+   "name": "event_waterspout",
+   "kind": "sticker",
+   "file": "assets/sticker/event_waterspout.png"
+  },
+  {
+   "name": "event_whirlpool",
+   "kind": "sticker",
+   "file": "assets/sticker/event_whirlpool.png"
+  },
+  {
+   "name": "fish_anchovy",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_anchovy.png"
+  },
+  {
+   "name": "fish_cod",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_cod.png"
+  },
+  {
+   "name": "fish_crab",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_crab.png"
+  },
+  {
+   "name": "fish_croaker",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_croaker.png"
+  },
+  {
+   "name": "fish_flounder",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_flounder.png"
+  },
+  {
+   "name": "fish_horse_mackerel",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_horse_mackerel.png"
+  },
+  {
+   "name": "fish_mackerel",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_mackerel.png"
+  },
+  {
+   "name": "fish_monkfish",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_monkfish.png"
+  },
+  {
+   "name": "fish_octopus",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_octopus.png"
+  },
+  {
+   "name": "fish_puffer",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_puffer.png"
+  },
+  {
+   "name": "fish_rockfish",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_rockfish.png"
+  },
+  {
+   "name": "fish_shark",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_shark.png"
+  },
+  {
+   "name": "fish_shrimp",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_shrimp.png"
+  },
+  {
+   "name": "fish_sole",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_sole.png"
+  },
+  {
+   "name": "fish_squid",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_squid.png"
+  },
+  {
+   "name": "fish_sunfish",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_sunfish.png"
+  },
+  {
+   "name": "fish_tuna",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_tuna.png"
+  },
+  {
+   "name": "fish_turtle",
+   "kind": "sticker",
+   "file": "assets/sticker/fish_turtle.png"
+  },
+  {
+   "name": "gear_engine",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_engine.png"
+  },
+  {
+   "name": "gear_harpoon_damage",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_harpoon_damage.png"
+  },
+  {
+   "name": "gear_harpoon_speed",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_harpoon_speed.png"
+  },
+  {
+   "name": "gear_hold",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_hold.png"
+  },
+  {
+   "name": "gear_lamp",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_lamp.png"
+  },
+  {
+   "name": "gear_net_count",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_net_count.png"
+  },
+  {
+   "name": "gear_net_range",
+   "kind": "sticker",
+   "file": "assets/sticker/gear_net_range.png"
+  },
+  {
+   "name": "port_busan",
+   "kind": "sticker",
+   "file": "assets/sticker/port_busan.png"
+  },
+  {
+   "name": "port_incheon",
+   "kind": "sticker",
+   "file": "assets/sticker/port_incheon.png"
+  },
+  {
+   "name": "port_jeju",
+   "kind": "sticker",
+   "file": "assets/sticker/port_jeju.png"
+  },
+  {
+   "name": "port_mokpo",
+   "kind": "sticker",
+   "file": "assets/sticker/port_mokpo.png"
+  },
+  {
+   "name": "port_pohang",
+   "kind": "sticker",
+   "file": "assets/sticker/port_pohang.png"
+  },
+  {
+   "name": "port_sokcho",
+   "kind": "sticker",
+   "file": "assets/sticker/port_sokcho.png"
+  },
+  {
+   "name": "port_yeosu",
+   "kind": "sticker",
+   "file": "assets/sticker/port_yeosu.png"
+  },
+  {
+   "name": "fish_anchovy",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_anchovy.png"
+  },
+  {
+   "name": "fish_cod",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_cod.png"
+  },
+  {
+   "name": "fish_crab",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_crab.png"
+  },
+  {
+   "name": "fish_croaker",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_croaker.png"
+  },
+  {
+   "name": "fish_flounder",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_flounder.png"
+  },
+  {
+   "name": "fish_horse_mackerel",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_horse_mackerel.png"
+  },
+  {
+   "name": "fish_mackerel",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_mackerel.png"
+  },
+  {
+   "name": "fish_monkfish",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_monkfish.png"
+  },
+  {
+   "name": "fish_octopus",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_octopus.png"
+  },
+  {
+   "name": "fish_puffer",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_puffer.png"
+  },
+  {
+   "name": "fish_rockfish",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_rockfish.png"
+  },
+  {
+   "name": "fish_shark",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_shark.png"
+  },
+  {
+   "name": "fish_shrimp",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_shrimp.png"
+  },
+  {
+   "name": "fish_sole",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_sole.png"
+  },
+  {
+   "name": "fish_squid",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_squid.png"
+  },
+  {
+   "name": "fish_sunfish",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_sunfish.png"
+  },
+  {
+   "name": "fish_tuna",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_tuna.png"
+  },
+  {
+   "name": "fish_turtle",
+   "kind": "unknown",
+   "file": "assets/unknown/fish_turtle.png"
+  },
+  {
+   "name": "water_shadow_mackerel",
+   "kind": "unknown",
+   "file": "assets/unknown/water_shadow_mackerel.png"
+  },
+  {
+   "name": "water_shadow_octopus",
+   "kind": "unknown",
+   "file": "assets/unknown/water_shadow_octopus.png"
+  },
+  {
+   "name": "water_shadow_shark",
+   "kind": "unknown",
+   "file": "assets/unknown/water_shadow_shark.png"
+  },
+  {
+   "name": "water_shadow_sunfish",
+   "kind": "unknown",
+   "file": "assets/unknown/water_shadow_sunfish.png"
+  },
+  {
+   "name": "water_shadow_turtle",
+   "kind": "unknown",
+   "file": "assets/unknown/water_shadow_turtle.png"
+  }
+ ],
+ "map": {
+  "bounds": {
+   "lonMin": 124.0,
+   "lonMax": 132.2,
+   "latMin": 32.6,
+   "latMax": 39.0
+  },
+  "ports": {
+   "incheon": {
+    "name": "인천항",
+    "sea": "서해 북부",
+    "lon": 126.55,
+    "lat": 37.4,
+    "x": 0.311,
+    "y": 0.25
+   },
+   "mokpo": {
+    "name": "목포항",
+    "sea": "서해 남부",
+    "lon": 126.3,
+    "lat": 34.78,
+    "x": 0.2805,
+    "y": 0.6594
+   },
+   "yeosu": {
+    "name": "여수항",
+    "sea": "남해 서부",
+    "lon": 127.74,
+    "lat": 34.62,
+    "x": 0.4561,
+    "y": 0.6844
+   },
+   "busan": {
+    "name": "부산항",
+    "sea": "남해 동부",
+    "lon": 129.1,
+    "lat": 35.05,
+    "x": 0.622,
+    "y": 0.6172
+   },
+   "pohang": {
+    "name": "포항항",
+    "sea": "동해 남부",
+    "lon": 129.55,
+    "lat": 36.05,
+    "x": 0.6768,
+    "y": 0.4609
+   },
+   "sokcho": {
+    "name": "속초항",
+    "sea": "동해 북부",
+    "lon": 128.62,
+    "lat": 38.2,
+    "x": 0.5634,
+    "y": 0.125
+   },
+   "jeju": {
+    "name": "제주항",
+    "sea": "제주 주변",
+    "lon": 126.53,
+    "lat": 33.56,
+    "x": 0.3085,
+    "y": 0.85
+   }
+  }
+ }
+}

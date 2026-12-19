@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace KoreanCoast
 {
@@ -22,12 +21,7 @@ namespace KoreanCoast
         private VoyageSeason appliedSeason = (VoyageSeason)(-1);
         private bool appliedRain;
         private float hitTime;
-        private Font hudFont;
-        private IllegalFishingBoatSpawner boatSpawner;
-        private BoatEquipment equipment;
         private FishingOperation operation;
-        private VoyageInterface interfaceView;
-        public static Rect HudRect => VoyageInterface.HudRect;
         private float previousHealth = 100;
         private static readonly string[] SeasonNames = { "봄", "여름", "가을", "겨울" };
         public bool IsGameOver => player != null && player.IsSunk;
@@ -64,6 +58,7 @@ namespace KoreanCoast
             if (operation == null) operation = gameObject.AddComponent<FishingOperation>();
             player.Operation = operation;
             operation.Initialize(this, player, sailingArea);
+            gameObject.AddComponent<VoyageInterface>().Initialize(operation, player, this, voyageCamera);
             originalAmbient = RenderSettings.ambientLight; originalAmbientIntensity = RenderSettings.ambientIntensity;
         }
         private void OnValidate() { appliedSeason = (VoyageSeason)(-1); }
@@ -134,33 +129,9 @@ namespace KoreanCoast
             player.Sink();
         }
 
-        private void OnGUI()
-        {
-            if (!Application.isPlaying || operation == null) return;
-            if (hudFont == null) hudFont = Font.CreateDynamicFontFromOSFont("Malgun Gothic", 16);
-            var previousFont = GUI.skin.font;
-            GUI.skin.font = hudFont;
-            if (interfaceView == null) interfaceView = new VoyageInterface(operation, player, this);
-            if (!operation.MenuOpen && !operation.Finished)
-            {
-                foreach (var enemy in IllegalFishingBoat.Active)
-                    if (enemy != null) enemy.DrawIndicator(voyageCamera);
-                if (boatSpawner == null) boatSpawner = GetComponent<IllegalFishingBoatSpawner>();
-                if (boatSpawner != null) boatSpawner.DrawDirection(voyageCamera);
-                operation.DrawWorldLabels(voyageCamera);
-            }
-            interfaceView.Draw();
-            GUI.skin.font = previousFont;
-        }
         private void OnDestroy()
         {
             if (Application.isPlaying && operation != null) { RenderSettings.ambientLight = originalAmbient; RenderSettings.ambientIntensity = originalAmbientIntensity; }
-            if (interfaceView != null) interfaceView.Dispose();
-            if (hudFont != null)
-            {
-                if (Application.isPlaying) Destroy(hudFont);
-                else DestroyImmediate(hudFont);
-            }
         }
     }
 }

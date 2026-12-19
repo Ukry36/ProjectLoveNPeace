@@ -1,0 +1,17 @@
+/* 화면 예시 공용 규칙. 색 변수와 스프라이트는 sprites.css */
+@font-face{font-family:Title;src:url(../font/Hakgyoansim_EohangkkumigiB.ttf)}
+@font-face{font-family:Body;font-weight:600;src:url(../font/Pretendard-SemiBold.otf)}
+@font-face{font-family:Body;font-weight:800;src:url(../font/Pretendard-ExtraBold.otf)}
+html,body{margin:0;height:100%;overflow:hidden;background:#12203A}
+.screen{position:relative;width:100vw;height:100vh;overflow:hidden}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.e{position:absolute;box-sizing:border-box}
+.sp{isolation:isolate}
+[data-h]{opacity:0}
+.sp::before{content:"";position:absolute;inset:0;border-style:solid;box-sizing:border-box;z-index:-1}
+.im{background-size:100% 100%}
+.ic{-webkit-mask-size:100% 100%}
+.t{white-space:pre}
+.b{font-family:Body;font-weight:600}
+.x{font-family:Body;font-weight:800}
+.d{font-family:Title}
