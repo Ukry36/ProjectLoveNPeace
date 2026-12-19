@@ -1,0 +1,89 @@
+/* 자동 생성. 직접 고치지 말고 ui_shapes.py를 고친다 */
+:root{--ink:#12203A;--navy:#1B3358;--navy-light:#2C4F86;--blue:#4C7FD6;--white:#FBF7EC;--paper:#F3EAD3;--paper-dark:#E0D0AA;--paper-line:#B9A377;--orange:#F07A1E;--orange-dark:#A9480B;--yellow:#F7BE2B;--red:#D8352A;--red-dark:#8C1D17;--teal:#5FB59E;--iron:#2B2A2D;--wood:#A87B4F;}
+.sp-panel_plate::before{border-width:22.0px 22.0px 22.0px 22.0px;border-image:url(../assets/sprite/panel_plate.png) 44 44 44 44 fill}
+.sp-panel_plate_alert::before{border-width:22.0px 22.0px 22.0px 22.0px;border-image:url(../assets/sprite/panel_plate_alert.png) 44 44 44 44 fill}
+.sp-panel_inset::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/panel_inset.png) 20 20 20 20 fill}
+.sp-panel_paper::before{border-width:12.0px 12.0px 12.0px 12.0px;border-image:url(../assets/sprite/panel_paper.png) 24 24 24 24 fill}
+.sp-panel_paper_inset::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/panel_paper_inset.png) 20 20 20 20 fill}
+.sp-receipt_body::before{border-width:4.0px 4.0px 4.0px 4.0px;border-image:url(../assets/sprite/receipt_body.png) 8 8 8 8 fill}
+.sp-receipt_edge::before{border-width:0;background:url(../assets/sprite/receipt_edge.png) 0 0/16.0px 10.0px repeat}
+.sp-receipt_edge_top::before{border-width:0;background:url(../assets/sprite/receipt_edge_top.png) 0 0/16.0px 10.0px repeat}
+.sp-divider_paper::before{border-width:0;background:url(../assets/sprite/divider_paper.png) 0 0/12.0px 2.0px repeat}
+.sp-divider_plate::before{border-width:0;background:url(../assets/sprite/divider_plate.png) 0 0/12.0px 2.0px repeat}
+.sp-button_primary_normal::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_primary_normal.png) 32 32 32 32 fill}
+.sp-button_primary_hover::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_primary_hover.png) 32 32 32 32 fill}
+.sp-button_primary_pressed::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_primary_pressed.png) 32 32 32 32 fill}
+.sp-button_primary_disabled::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_primary_disabled.png) 32 32 32 32 fill}
+.sp-button_secondary_normal::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_secondary_normal.png) 32 32 32 32 fill}
+.sp-button_secondary_hover::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_secondary_hover.png) 32 32 32 32 fill}
+.sp-button_secondary_pressed::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_secondary_pressed.png) 32 32 32 32 fill}
+.sp-button_secondary_disabled::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_secondary_disabled.png) 32 32 32 32 fill}
+.sp-button_paper_normal::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_paper_normal.png) 32 32 32 32 fill}
+.sp-button_paper_hover::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_paper_hover.png) 32 32 32 32 fill}
+.sp-button_paper_pressed::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_paper_pressed.png) 32 32 32 32 fill}
+.sp-button_paper_disabled::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_paper_disabled.png) 32 32 32 32 fill}
+.sp-button_danger_normal::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_danger_normal.png) 32 32 32 32 fill}
+.sp-button_danger_hover::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_danger_hover.png) 32 32 32 32 fill}
+.sp-button_danger_pressed::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_danger_pressed.png) 32 32 32 32 fill}
+.sp-button_danger_disabled::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/button_danger_disabled.png) 32 32 32 32 fill}
+.sp-tab_on::before{border-width:16.0px 12.0px 4.0px 12.0px;border-image:url(../assets/sprite/tab_on.png) 32 24 8 24 fill}
+.sp-tab_off::before{border-width:16.0px 12.0px 4.0px 12.0px;border-image:url(../assets/sprite/tab_off.png) 32 24 8 24 fill}
+.sp-slot_empty::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/slot_empty.png) 32 32 32 32 fill}
+.sp-slot_filled::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/slot_filled.png) 32 32 32 32 fill}
+.sp-slot_selected::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/slot_selected.png) 32 32 32 32 fill}
+.sp-slot_paper::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/slot_paper.png) 32 32 32 32 fill}
+.sp-slot_paper_selected::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/slot_paper_selected.png) 32 32 32 32 fill}
+.sp-focus_frame::before{border-width:16.0px 16.0px 16.0px 16.0px;border-image:url(../assets/sprite/focus_frame.png) 32 32 32 32 fill}
+.sp-gauge_track::before{border-width:6.0px 6.0px 6.0px 6.0px;border-image:url(../assets/sprite/gauge_track.png) 12 12 12 12 fill}
+.sp-gauge_fill_green::before{border-width:4.0px 4.0px 4.0px 4.0px;border-image:url(../assets/sprite/gauge_fill_green.png) 8 8 8 8 fill}
+.sp-gauge_fill_yellow::before{border-width:4.0px 4.0px 4.0px 4.0px;border-image:url(../assets/sprite/gauge_fill_yellow.png) 8 8 8 8 fill}
+.sp-gauge_fill_red::before{border-width:4.0px 4.0px 4.0px 4.0px;border-image:url(../assets/sprite/gauge_fill_red.png) 8 8 8 8 fill}
+.sp-gauge_fill_blue::before{border-width:4.0px 4.0px 4.0px 4.0px;border-image:url(../assets/sprite/gauge_fill_blue.png) 8 8 8 8 fill}
+.sp-gauge_fill_orange::before{border-width:4.0px 4.0px 4.0px 4.0px;border-image:url(../assets/sprite/gauge_fill_orange.png) 8 8 8 8 fill}
+.sp-hold_cell_empty::before{border-width:0;background:url(../assets/sprite/hold_cell_empty.png) center/100% 100% no-repeat}
+.sp-hold_cell_fish::before{border-width:0;background:url(../assets/sprite/hold_cell_fish.png) center/100% 100% no-repeat}
+.sp-hold_cell_target::before{border-width:0;background:url(../assets/sprite/hold_cell_target.png) center/100% 100% no-repeat}
+.sp-keycap::before{border-width:12.0px 12.0px 12.0px 12.0px;border-image:url(../assets/sprite/keycap.png) 24 24 24 24 fill}
+.sp-chip_navy::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/chip_navy.png) 20 20 20 20 fill}
+.sp-chip_paper::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/chip_paper.png) 20 20 20 20 fill}
+.sp-chip_good::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/chip_good.png) 20 20 20 20 fill}
+.sp-chip_bad::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/chip_bad.png) 20 20 20 20 fill}
+.sp-chip_orange::before{border-width:10.0px 10.0px 10.0px 10.0px;border-image:url(../assets/sprite/chip_orange.png) 20 20 20 20 fill}
+.sp-toast::before{border-width:20.0px 24.0px 20.0px 24.0px;border-image:url(../assets/sprite/toast.png) 40 48 40 48 fill}
+.sp-toast_alert::before{border-width:20.0px 24.0px 20.0px 24.0px;border-image:url(../assets/sprite/toast_alert.png) 40 48 40 48 fill}
+.sp-subtitle_bar::before{border-width:12.0px 12.0px 12.0px 12.0px;border-image:url(../assets/sprite/subtitle_bar.png) 24 24 24 24 fill}
+.sp-name_tag::before{border-width:8.0px 12.0px 8.0px 4.0px;border-image:url(../assets/sprite/name_tag.png) 16 24 16 8 fill}
+.sp-checkbox_off::before{border-width:0;background:url(../assets/sprite/checkbox_off.png) center/100% 100% no-repeat}
+.sp-checkbox_on::before{border-width:0;background:url(../assets/sprite/checkbox_on.png) center/100% 100% no-repeat}
+.sp-slider_track::before{border-width:5.0px 5.0px 5.0px 5.0px;border-image:url(../assets/sprite/slider_track.png) 10 10 10 10 fill}
+.sp-slider_knob::before{border-width:0;background:url(../assets/sprite/slider_knob.png) center/100% 100% no-repeat}
+.sp-scroll_track::before{border-width:5.0px 5.0px 5.0px 5.0px;border-image:url(../assets/sprite/scroll_track.png) 10 10 10 10 fill}
+.sp-scroll_thumb::before{border-width:5.0px 5.0px 5.0px 5.0px;border-image:url(../assets/sprite/scroll_thumb.png) 10 10 10 10 fill}
+.sp-map_frame::before{border-width:28.0px 28.0px 28.0px 28.0px;border-image:url(../assets/sprite/map_frame.png) 56 56 56 56 fill}
+.sp-danger_edge::before{border-width:50.0px 50.0px 50.0px 50.0px;border-image:url(../assets/sprite/danger_edge.png) 100 100 100 100 fill}
+.sp-port_label::before{border-width:9.0px 9.0px 9.0px 9.0px;border-image:url(../assets/sprite/port_label.png) 18 18 18 18 fill}
+.sp-stamp_frame::before{border-width:24.0px 24.0px 24.0px 24.0px;border-image:url(../assets/sprite/stamp_frame.png) 48 48 48 48 fill}
+.sp-stamp_frame_navy::before{border-width:24.0px 24.0px 24.0px 24.0px;border-image:url(../assets/sprite/stamp_frame_navy.png) 48 48 48 48 fill}
+.sp-hatch_tile::before{border-width:0;background:url(../assets/sprite/hatch_tile.png) 0 0/16.0px 16.0px repeat}
+.sp-white::before{border-width:0;background:url(../assets/sprite/white.png) center/100% 100% no-repeat}
+.sp-reticle_net_ok::before{border-width:0;background:url(../assets/sprite/reticle_net_ok.png) center/100% 100% no-repeat}
+.sp-reticle_net_blocked::before{border-width:0;background:url(../assets/sprite/reticle_net_blocked.png) center/100% 100% no-repeat}
+.sp-reticle_harpoon::before{border-width:0;background:url(../assets/sprite/reticle_harpoon.png) center/100% 100% no-repeat}
+.sp-enemy_arrow::before{border-width:0;background:url(../assets/sprite/enemy_arrow.png) center/100% 100% no-repeat}
+.sp-port_arrow::before{border-width:0;background:url(../assets/sprite/port_arrow.png) center/100% 100% no-repeat}
+.sp-compass_dial::before{border-width:0;background:url(../assets/sprite/compass_dial.png) center/100% 100% no-repeat}
+.sp-compass_needle::before{border-width:0;background:url(../assets/sprite/compass_needle.png) center/100% 100% no-repeat}
+.sp-temp_ramp::before{border-width:0;background:url(../assets/sprite/temp_ramp.png) center/100% 100% no-repeat}
+.sp-marker_player::before{border-width:0;background:url(../assets/sprite/marker_player.png) center/100% 100% no-repeat}
+.sp-marker_enemy::before{border-width:0;background:url(../assets/sprite/marker_enemy.png) center/100% 100% no-repeat}
+.sp-marker_storm::before{border-width:0;background:url(../assets/sprite/marker_storm.png) center/100% 100% no-repeat}
+.sp-marker_fog::before{border-width:0;background:url(../assets/sprite/marker_fog.png) center/100% 100% no-repeat}
+.sp-marker_recommended::before{border-width:0;background:url(../assets/sprite/marker_recommended.png) center/100% 100% no-repeat}
+.sp-marker_goal::before{border-width:0;background:url(../assets/sprite/marker_goal.png) center/100% 100% no-repeat}
+.sp-marker_port_incheon::before{border-width:0;background:url(../assets/sprite/marker_port_incheon.png) center/100% 100% no-repeat}
+.sp-marker_port_mokpo::before{border-width:0;background:url(../assets/sprite/marker_port_mokpo.png) center/100% 100% no-repeat}
+.sp-marker_port_yeosu::before{border-width:0;background:url(../assets/sprite/marker_port_yeosu.png) center/100% 100% no-repeat}
+.sp-marker_port_busan::before{border-width:0;background:url(../assets/sprite/marker_port_busan.png) center/100% 100% no-repeat}
+.sp-marker_port_pohang::before{border-width:0;background:url(../assets/sprite/marker_port_pohang.png) center/100% 100% no-repeat}
+.sp-marker_port_sokcho::before{border-width:0;background:url(../assets/sprite/marker_port_sokcho.png) center/100% 100% no-repeat}
+.sp-marker_port_jeju::before{border-width:0;background:url(../assets/sprite/marker_port_jeju.png) center/100% 100% no-repeat}

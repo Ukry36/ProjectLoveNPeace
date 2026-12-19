@@ -1,0 +1,399 @@
+{
+ "source": "팀 드라이브 fish-spawn-data.xlsx, love-and-peace-no1-final-gdd.docx (2026-12-19에 읽음)",
+ "fish": [
+  {
+   "grade": 1,
+   "name": "새벽새우",
+   "base": "새우",
+   "tempMin": 8,
+   "tempMax": 24,
+   "time": "새벽",
+   "hours": "05:00~08:00",
+   "timeIcon": "icon_time_dawn",
+   "sticker": "fish_shrimp"
+  },
+  {
+   "grade": 1,
+   "name": "갯바람게",
+   "base": "게",
+   "tempMin": 8,
+   "tempMax": 24,
+   "time": "온종일",
+   "hours": "00:00~24:00",
+   "timeIcon": "icon_time_all",
+   "sticker": "fish_crab"
+  },
+  {
+   "grade": 1,
+   "name": "볕멸치",
+   "base": "멸치",
+   "tempMin": 11,
+   "tempMax": 26,
+   "time": "낮",
+   "hours": "10:00~17:00",
+   "timeIcon": "icon_time_day",
+   "sticker": "fish_anchovy"
+  },
+  {
+   "grade": 1,
+   "name": "온물전갱이",
+   "base": "전갱이",
+   "tempMin": 17,
+   "tempMax": 27,
+   "time": "해질녘",
+   "hours": "16:00~20:00",
+   "timeIcon": "icon_time_dusk",
+   "sticker": "fish_horse_mackerel"
+  },
+  {
+   "grade": 2,
+   "name": "노을고등어",
+   "base": "고등어",
+   "tempMin": 15,
+   "tempMax": 22,
+   "time": "해질녘",
+   "hours": "16:00~20:00",
+   "timeIcon": "icon_time_dusk",
+   "sticker": "fish_mackerel"
+  },
+  {
+   "grade": 2,
+   "name": "등불오징어",
+   "base": "오징어",
+   "tempMin": 12,
+   "tempMax": 20,
+   "time": "밤",
+   "hours": "19:00~05:00",
+   "timeIcon": "icon_time_night",
+   "sticker": "fish_squid"
+  },
+  {
+   "grade": 2,
+   "name": "볕참치",
+   "base": "참치",
+   "tempMin": 22,
+   "tempMax": 28,
+   "time": "낮",
+   "hours": "10:00~17:00",
+   "timeIcon": "icon_time_day",
+   "sticker": "fish_tuna"
+  },
+  {
+   "grade": 2,
+   "name": "서늘광어",
+   "base": "광어",
+   "tempMin": 8,
+   "tempMax": 19,
+   "time": "오전",
+   "hours": "08:00~12:00",
+   "timeIcon": "icon_time_morning",
+   "sticker": "fish_flounder"
+  },
+  {
+   "grade": 2,
+   "name": "볕복어",
+   "base": "복어",
+   "tempMin": 16,
+   "tempMax": 26,
+   "time": "낮",
+   "hours": "10:00~17:00",
+   "timeIcon": "icon_time_day",
+   "sticker": "fish_puffer"
+  },
+  {
+   "grade": 2,
+   "name": "찬물아귀",
+   "base": "아귀",
+   "tempMin": 6,
+   "tempMax": 17,
+   "time": "밤",
+   "hours": "19:00~05:00",
+   "timeIcon": "icon_time_night",
+   "sticker": "fish_monkfish"
+  },
+  {
+   "grade": 2,
+   "name": "서리대구",
+   "base": "대구",
+   "tempMin": 4,
+   "tempMax": 12,
+   "time": "오전",
+   "hours": "08:00~12:00",
+   "timeIcon": "icon_time_morning",
+   "sticker": "fish_cod"
+  },
+  {
+   "grade": 2,
+   "name": "따숨조기",
+   "base": "조기",
+   "tempMin": 16,
+   "tempMax": 25,
+   "time": "새벽",
+   "hours": "05:00~08:00",
+   "timeIcon": "icon_time_dawn",
+   "sticker": "fish_croaker"
+  },
+  {
+   "grade": 2,
+   "name": "밤우럭",
+   "base": "우럭",
+   "tempMin": 10,
+   "tempMax": 22,
+   "time": "밤",
+   "hours": "19:00~05:00",
+   "timeIcon": "icon_time_night",
+   "sticker": "fish_rockfish"
+  },
+  {
+   "grade": 2,
+   "name": "찬모래가자미",
+   "base": "가자미",
+   "tempMin": 6,
+   "tempMax": 16,
+   "time": "해질녘",
+   "hours": "16:00~20:00",
+   "timeIcon": "icon_time_dusk",
+   "sticker": "fish_sole"
+  },
+  {
+   "grade": 3,
+   "name": "상어",
+   "base": "상어",
+   "tempMin": null,
+   "tempMax": null,
+   "time": "제한 없음",
+   "hours": "",
+   "timeIcon": "",
+   "sticker": "fish_shark"
+  },
+  {
+   "grade": 3,
+   "name": "대왕문어·크라켄",
+   "base": "대왕문어",
+   "tempMin": null,
+   "tempMax": null,
+   "time": "제한 없음",
+   "hours": "",
+   "timeIcon": "",
+   "sticker": "fish_octopus"
+  },
+  {
+   "grade": 3,
+   "name": "거북이",
+   "base": "거북이",
+   "tempMin": null,
+   "tempMax": null,
+   "time": "제한 없음",
+   "hours": "",
+   "timeIcon": "",
+   "sticker": "fish_turtle"
+  },
+  {
+   "grade": 3,
+   "name": "개복치",
+   "base": "개복치",
+   "tempMin": null,
+   "tempMax": null,
+   "time": "제한 없음",
+   "hours": "",
+   "timeIcon": "",
+   "sticker": "fish_sunfish"
+  }
+ ],
+ "gear": [
+  {
+   "name": "어망 추가",
+   "effect": "출항당 어망 4회에서 6회",
+   "price": 35,
+   "sticker": "gear_net_count"
+  },
+  {
+   "name": "어창 추가",
+   "effect": "적재 24마리에서 36마리",
+   "price": 35,
+   "sticker": "gear_hold"
+  },
+  {
+   "name": "엔진",
+   "effect": "기본 속도 +15%, 바람 표류 -25%",
+   "price": 40,
+   "sticker": "gear_engine"
+  },
+  {
+   "name": "등불",
+   "effect": "야간 시야 +30%, 밤의 오징어가 근거리로 잠시 모임",
+   "price": 35,
+   "sticker": "gear_lamp"
+  },
+  {
+   "name": "어망 범위",
+   "effect": "어망 포획 반경 +20%",
+   "price": 40,
+   "sticker": "gear_net_range"
+  },
+  {
+   "name": "작살 피해",
+   "effect": "작살 피해 +30%",
+   "price": 40,
+   "sticker": "gear_harpoon_damage"
+  },
+  {
+   "name": "작살 공격 속도",
+   "effect": "재사용 시간 -20%",
+   "price": 40,
+   "sticker": "gear_harpoon_speed"
+  }
+ ],
+ "hull": [
+  {
+   "level": 1,
+   "hp": 100,
+   "slots": 1,
+   "price": 0,
+   "sticker": "boat_player_1"
+  },
+  {
+   "level": 2,
+   "hp": 130,
+   "slots": 2,
+   "price": 80,
+   "sticker": "boat_player_2"
+  },
+  {
+   "level": 3,
+   "hp": 160,
+   "slots": 3,
+   "price": 160,
+   "sticker": "boat_player_3"
+  }
+ ],
+ "ports": [
+  {
+   "key": "incheon",
+   "name": "인천항",
+   "sea": "서해 북부",
+   "lon": 126.55,
+   "lat": 37.4,
+   "x": 0.311,
+   "y": 0.25,
+   "marker": "marker_port_incheon",
+   "sticker": "port_incheon"
+  },
+  {
+   "key": "mokpo",
+   "name": "목포항",
+   "sea": "서해 남부",
+   "lon": 126.3,
+   "lat": 34.78,
+   "x": 0.2805,
+   "y": 0.6594,
+   "marker": "marker_port_mokpo",
+   "sticker": "port_mokpo"
+  },
+  {
+   "key": "yeosu",
+   "name": "여수항",
+   "sea": "남해 서부",
+   "lon": 127.74,
+   "lat": 34.62,
+   "x": 0.4561,
+   "y": 0.6844,
+   "marker": "marker_port_yeosu",
+   "sticker": "port_yeosu"
+  },
+  {
+   "key": "busan",
+   "name": "부산항",
+   "sea": "남해 동부",
+   "lon": 129.1,
+   "lat": 35.05,
+   "x": 0.622,
+   "y": 0.6172,
+   "marker": "marker_port_busan",
+   "sticker": "port_busan"
+  },
+  {
+   "key": "pohang",
+   "name": "포항항",
+   "sea": "동해 남부",
+   "lon": 129.55,
+   "lat": 36.05,
+   "x": 0.6768,
+   "y": 0.4609,
+   "marker": "marker_port_pohang",
+   "sticker": "port_pohang"
+  },
+  {
+   "key": "sokcho",
+   "name": "속초항",
+   "sea": "동해 북부",
+   "lon": 128.62,
+   "lat": 38.2,
+   "x": 0.5634,
+   "y": 0.125,
+   "marker": "marker_port_sokcho",
+   "sticker": "port_sokcho"
+  },
+  {
+   "key": "jeju",
+   "name": "제주항",
+   "sea": "제주 주변",
+   "lon": 126.53,
+   "lat": 33.56,
+   "x": 0.3085,
+   "y": 0.85,
+   "marker": "marker_port_jeju",
+   "sticker": "port_jeju"
+  }
+ ],
+ "enemy": [
+  {
+   "name": "소형선",
+   "sticker": "boat_enemy_1"
+  },
+  {
+   "name": "강화선",
+   "sticker": "boat_enemy_2"
+  },
+  {
+   "name": "모선",
+   "sticker": "boat_enemy_3"
+  }
+ ],
+ "weather": [
+  {
+   "name": "맑음",
+   "icon": "icon_weather_sunny"
+  },
+  {
+   "name": "비",
+   "icon": "icon_weather_rain"
+  },
+  {
+   "name": "안개·해무",
+   "icon": "icon_weather_fog"
+  },
+  {
+   "name": "태풍",
+   "icon": "icon_weather_typhoon"
+  }
+ ],
+ "season": [
+  {
+   "name": "봄",
+   "icon": "icon_season_spring"
+  },
+  {
+   "name": "여름",
+   "icon": "icon_season_summer"
+  },
+  {
+   "name": "가을",
+   "icon": "icon_season_autumn"
+  },
+  {
+   "name": "겨울",
+   "icon": "icon_season_winter"
+  }
+ ]
+}

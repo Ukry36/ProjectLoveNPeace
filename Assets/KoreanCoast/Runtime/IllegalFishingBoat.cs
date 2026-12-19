@@ -74,7 +74,7 @@ namespace KoreanCoast
 
         public void Tick(float deltaTime)
         {
-            if (area == null || player == null || player.IsSunk || player.OperationStopped) return;
+            if (area == null || player == null || player.IsSunk || player.OperationStopped || player.Operation?.OverlayOpen == true) return;
             if (IsDefeated) return;
             if ((fleet == null && Time.time >= expiry) || (transform.position - player.transform.position).sqrMagnitude > 180f * 180f)
             { Destroy(gameObject); return; }
@@ -229,22 +229,7 @@ namespace KoreanCoast
             marker.SetPropertyBlock(markerColor);
         }
 
-        public void DrawIndicator(Camera camera)
-        {
-            if (camera == null) return;
-            var point = camera.WorldToScreenPoint(transform.position + Vector3.up * 8);
-            if (point.z <= 0 || point.x < 0 || point.x > Screen.width || point.y < 0 || point.y > Screen.height) return;
-            string[] states = { "순찰", "접근 경보", "추격", "공격", "도주", "나포" };
-            var rect = new Rect(point.x - 45, Screen.height - point.y - 30, 90, 24);
-            if (rect.Overlaps(KoreaVoyage.HudRect) || rect.Overlaps(VoyageInterface.LoadoutRect)) return;
-            GUI.Label(rect, (motherShip ? "모선 " : "") + states[(int)State]);
-            if (proximityTime > 0) GUI.Label(new Rect(rect.x - 10, rect.y - 22, 160, 24), "약탈까지 " + ProximityRemaining.ToString("0.0") + "초");
-            Color previous = GUI.color;
-            GUI.color = Color.black;
-            GUI.DrawTexture(new Rect(rect.x, rect.y + 22, 80, 5), Texture2D.whiteTexture);
-            GUI.color = State == IllegalBoatState.Flee ? Color.cyan : Color.red;
-            GUI.DrawTexture(new Rect(rect.x, rect.y + 22, 80 * Health / maximumHealth, 5), Texture2D.whiteTexture);
-            GUI.color = previous;
-        }
+        public float HealthRatio => Health / maximumHealth;
+        public string DisplayName => motherShip ? "모선" : operation != null && operation.Season != VoyageSeason.Summer ? "강화선" : "불법어선";
     }
 }

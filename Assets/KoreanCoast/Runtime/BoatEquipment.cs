@@ -23,6 +23,7 @@ namespace KoreanCoast
         public float HarpoonDamageMultiplier => equipped == BoatGear.Harpoon ? 1.3f + Level(BoatGear.Harpoon) * .2f : 1;
         public int CargoCapacityFor(BoatGear gear) => gear == BoatGear.Hold ? 36 + Level(BoatGear.Hold) * 6 : 24;
         public int CargoCapacity => CargoCapacityFor(equipped);
+        internal void RestoreLevel(BoatGear gear, int level) => upgradeLevels[(int)gear] = Mathf.Clamp(level, 0, 3);
         public int Level(BoatGear gear) => upgradeLevels[Mathf.Clamp((int)gear, 0, 4)];
         public int UpgradeCost(BoatGear gear) => (gear == BoatGear.Hold || gear == BoatGear.Lamp ? 35 : 40) + Level(gear) * 20;
         public string GearName(BoatGear gear) => Names[(int)gear];

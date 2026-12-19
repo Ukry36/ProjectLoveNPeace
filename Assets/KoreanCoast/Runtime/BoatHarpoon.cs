@@ -17,8 +17,7 @@ namespace KoreanCoast
         private BoatEquipment equipment;
         private float nextFire, chargeSeconds;
         private bool blockedUntilRelease;
-        private LineRenderer previewRing, previewPath;
-        private Material previewMaterial;
+
         public bool IsAiming { get; private set; }
         public Vector3 AimPosition { get; private set; }
         public bool AimIsValid { get; private set; }
@@ -33,7 +32,7 @@ namespace KoreanCoast
 
         private void Update()
         {
-            if (player == null || player.IsSunk || player.OperationStopped || aimCamera == null)
+            if (player == null || player.IsSunk || player.OperationStopped || player.Operation?.OverlayOpen == true || aimCamera == null)
             { CancelNetAim(); blockedUntilRelease = true; return; }
             Vector2 pointer;
             bool leftHeld, leftDown, leftUp, rightHeld, cancel;
@@ -42,6 +41,13 @@ namespace KoreanCoast
             if (mouse == null) { CancelNetAim(); return; }
             pointer = mouse.position.ReadValue();
             leftHeld = mouse.leftButton.isPressed; leftDown = mouse.leftButton.wasPressedThisFrame; leftUp = mouse.leftButton.wasReleasedThisFrame;
+            var space = Keyboard.current?.spaceKey;
+            if (space != null)
+            {
+                leftHeld |= space.isPressed;
+                leftDown |= space.wasPressedThisFrame;
+                leftUp = !leftHeld && (leftUp || space.wasReleasedThisFrame);
+            }
             rightHeld = mouse.rightButton.isPressed;
             cancel = mouse.rightButton.wasPressedThisFrame || (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame);
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -55,7 +61,7 @@ namespace KoreanCoast
             if (blockedUntilRelease) { if (!leftHeld && !rightHeld) blockedUntilRelease = false; return; }
             bool overUI = VoyageInterface.BlocksPointer(new Vector2(pointer.x, Screen.height - pointer.y));
             if (IsAiming && (cancel || overUI)) { CancelNetAim(); blockedUntilRelease = true; return; }
-            if (overUI) { HidePreview(); return; }
+            if (overUI) return;
             var plane = new Plane(Vector3.up, transform.position);
             var ray = aimCamera.ScreenPointToRay(pointer);
             if (!plane.Raycast(ray, out float distance)) { CancelNetAim(); return; }
@@ -68,7 +74,7 @@ namespace KoreanCoast
                 else if (!leftHeld) CancelNetAim();
                 return;
             }
-            PreviewNet(point);
+            AimPosition = point;
             if (rightHeld) FireTowards(point);
 #endif
         }
@@ -89,20 +95,13 @@ namespace KoreanCoast
         public void PreviewNet(Vector3 point)
         {
             if (player.Operation == null || player.Operation.NetActive || player.Operation.Nets <= 0 || player.Operation.MenuOpen)
-            { HidePreview(); return; }
+            { return; }
             chargeSeconds = 0; ShowPreview(point);
         }
         private void ShowPreview(Vector3 pointerPoint)
         {
             AimPosition = new Vector3(pointerPoint.x, 0, pointerPoint.z);
             AimIsValid = player.Operation.CanThrowNetAt(AimPosition, PreviewRadius);
-            EnsurePreview();
-            previewMaterial.color = AimIsValid ? new Color(1, .74f, .2f) : new Color(1, .2f, .18f);
-            previewRing.gameObject.SetActive(true); previewPath.gameObject.SetActive(true);
-            previewRing.transform.position = AimPosition + Vector3.up * .5f;
-            previewRing.transform.localScale = Vector3.one * PreviewRadius;
-            previewPath.SetPosition(0, transform.position + Vector3.up * .5f);
-            previewPath.SetPosition(1, AimPosition + Vector3.up * .5f);
         }
         public bool ReleaseNet()
         {
@@ -112,30 +111,9 @@ namespace KoreanCoast
         public void CancelNetAim()
         {
             IsAiming = AimIsValid = false; chargeSeconds = 0;
-            HidePreview();
-        }
-        private void HidePreview()
-        {
-            if (previewRing != null) previewRing.gameObject.SetActive(false);
-            if (previewPath != null) previewPath.gameObject.SetActive(false);
-        }
-        private void EnsurePreview()
-        {
-            if (previewMaterial != null) return;
-            previewMaterial = new Material(Resources.Load<Shader>("KoreanCoast/NetOverlay"));
-            previewRing = FishingOperation.CreateNet("Net Landing Preview", Vector3.zero, 1, previewMaterial);
-            previewPath = new GameObject("Net Throw Direction").AddComponent<LineRenderer>();
-            previewPath.positionCount = 2; previewPath.widthMultiplier = .12f; previewPath.sharedMaterial = previewMaterial;
         }
         private void OnApplicationFocus(bool focused) { if (!focused) { CancelNetAim(); blockedUntilRelease = true; } }
         private void OnDisable() => CancelNetAim();
-        private void OnDestroy()
-        {
-            if (previewRing != null) Destroy(previewRing.gameObject);
-            if (previewPath != null) Destroy(previewPath.gameObject);
-            if (previewMaterial != null) Destroy(previewMaterial);
-        }
-
         public bool FireTowards(Vector3 point)
         {
             if (player == null || player.IsSunk || player.OperationStopped || IsAiming || projectilePrefab == null || Time.time < nextFire) return false;

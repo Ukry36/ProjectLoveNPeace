@@ -21,6 +21,7 @@ namespace KoreanCoast
 
         private void Update()
         {
+            if (player?.Operation?.OverlayOpen == true) return;
             if (!launched || player == null || player.IsSunk || player.OperationStopped) { Destroy(gameObject); return; }
             float travel = Mathf.Min(speed * Time.deltaTime, remaining);
             Vector3 from = transform.position, to = from + direction * travel;

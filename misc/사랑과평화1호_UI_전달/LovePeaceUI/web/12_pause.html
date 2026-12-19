@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>일시정지와 설정</title><link rel="stylesheet" href="sprites.css"><link rel="stylesheet" href="ui.css"></head>
+<body><div class="screen"><div class="bg" style="background-image:url(day.jpg)"></div>
+<div class="e" data-fill="#12203A" data-o="0.62" data-n="Dim" data-a="full" style="left:0;top:0;width:100%;height:100%;background:#12203A;opacity:0.62"></div>
+<div class="e sp sp-panel_plate" data-sp=panel_plate data-n="Menu" data-a="mc" style="width:320px;height:780px;top:calc(50% + -390px);left:calc(50% + -690px);">
+<div class="e t d" style="width:280px;height:52px;left:20px;top:30px;font-size:42px;line-height:1.25;color:#FBF7EC;text-align:center">일시정지</div>
+<div class="e sp sp-button_primary_normal" data-sp=button_primary_normal data-n="Resume" style="width:260px;height:76px;left:30px;top:110px;">
+<div class="e ic" data-img="icon/icon_play" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_play.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">계속하기</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Info" style="width:260px;height:76px;left:30px;top:202px;">
+<div class="e ic" data-img="icon/icon_info" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_info.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">조업 정보</div></div>
+<div class="e sp sp-button_secondary_hover" data-sp=button_secondary_hover data-n="Settings" style="width:260px;height:76px;left:30px;top:294px;">
+<div class="e ic" data-img="icon/icon_settings" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_settings.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">설정</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Codex" style="width:260px;height:76px;left:30px;top:386px;">
+<div class="e ic" data-img="icon/icon_book" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_book.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">도감</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Restart" style="width:260px;height:76px;left:30px;top:478px;">
+<div class="e ic" data-img="icon/icon_retry" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_retry.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">다시 시작</div></div>
+<div class="e sp sp-button_danger_normal" data-sp=button_danger_normal data-n="GiveUp" style="width:260px;height:76px;left:30px;top:662px;">
+<div class="e ic" data-img="icon/icon_quit" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:20px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_quit.png)"></div>
+<div class="e t d" data-n="Label" style="width:184px;height:35px;left:60px;top:18px;font-size:28px;line-height:1.25;color:#FBF7EC;text-align:center">작전 포기</div></div></div>
+<div class="e sp sp-tab_on" data-sp=tab_on data-n="Tab1" data-a="mc" style="width:160px;height:52px;top:calc(50% + -438px);left:calc(50% + -330px);">
+<div class="e t x" style="width:152px;height:30px;left:4px;top:14px;font-size:24px;line-height:1.25;color:#12203A;text-align:center">소리와 화면</div></div>
+<div class="e sp sp-tab_off" data-sp=tab_off data-n="Tab2" data-a="mc" style="width:160px;height:52px;top:calc(50% + -438px);left:calc(50% + -164px);">
+<div class="e t x" style="width:152px;height:30px;left:4px;top:14px;font-size:24px;line-height:1.25;color:#FBF7EC;text-align:center">조작</div></div>
+<div class="e sp sp-panel_paper" data-sp=panel_paper data-n="SettingsPanel" data-a="mc" style="width:1040px;height:780px;top:calc(50% + -390px);left:calc(50% + -350px);">
+<div class="e ic" data-img="icon/icon_sound" data-tint="#12203A" style="width:34px;height:34px;left:44px;top:60px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_sound.png)"></div>
+<div class="e t x" style="width:160px;height:32px;left:92px;top:63px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">전체 소리</div>
+<div class="e sp sp-slider_track" data-sp=slider_track data-n="Track_sound" style="width:620px;height:16px;left:270px;top:70px;"></div>
+<div class="e im" data-img="sprite/slider_knob" data-n="Knob_sound" style="width:24px;height:34px;left:754px;top:61px;background-image:url(../assets/sprite/slider_knob.png)"></div>
+<div class="e t x" data-n="Value_sound" style="width:60px;height:32px;left:936px;top:63px;font-size:26px;line-height:1.25;color:#12203A;text-align:right">80</div>
+<div class="e ic" data-img="icon/icon_music" data-tint="#12203A" style="width:34px;height:34px;left:44px;top:132px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_music.png)"></div>
+<div class="e t x" style="width:160px;height:32px;left:92px;top:135px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">배경음악</div>
+<div class="e sp sp-slider_track" data-sp=slider_track data-n="Track_music" style="width:620px;height:16px;left:270px;top:142px;"></div>
+<div class="e im" data-img="sprite/slider_knob" data-n="Knob_music" style="width:24px;height:34px;left:630px;top:133px;background-image:url(../assets/sprite/slider_knob.png)"></div>
+<div class="e t x" data-n="Value_music" style="width:60px;height:32px;left:936px;top:135px;font-size:26px;line-height:1.25;color:#12203A;text-align:right">60</div>
+<div class="e ic" data-img="icon/icon_wave" data-tint="#12203A" style="width:34px;height:34px;left:44px;top:204px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_wave.png)"></div>
+<div class="e t x" style="width:160px;height:32px;left:92px;top:207px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">효과음</div>
+<div class="e sp sp-slider_track" data-sp=slider_track data-n="Track_wave" style="width:620px;height:16px;left:270px;top:214px;"></div>
+<div class="e im" data-img="sprite/slider_knob" data-n="Knob_wave" style="width:24px;height:34px;left:816px;top:205px;background-image:url(../assets/sprite/slider_knob.png)"></div>
+<div class="e t x" data-n="Value_wave" style="width:60px;height:32px;left:936px;top:207px;font-size:26px;line-height:1.25;color:#12203A;text-align:right">90</div>
+<div class="e sp sp-divider_paper" data-sp=divider_paper data-n="Divider" style="width:952px;height:2px;left:44px;top:280px;"></div>
+<div class="e t x" style="width:480px;height:32px;left:44px;top:315px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">화면 흔들림</div>
+<div class="e im" data-img="sprite/checkbox_on" data-n="Toggle_shake" style="width:38px;height:38px;left:958px;top:312px;background-image:url(../assets/sprite/checkbox_on.png)"></div>
+<div class="e t x" style="width:480px;height:32px;left:44px;top:383px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">적정 수온 빗금 항상 보기</div>
+<div class="e im" data-img="sprite/checkbox_off" data-n="Toggle_range" style="width:38px;height:38px;left:958px;top:380px;background-image:url(../assets/sprite/checkbox_off.png)"></div>
+<div class="e t x" style="width:480px;height:32px;left:44px;top:451px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">자막 크게 보기</div>
+<div class="e im" data-img="sprite/checkbox_off" data-n="Toggle_subtitle" style="width:38px;height:38px;left:958px;top:448px;background-image:url(../assets/sprite/checkbox_off.png)"></div>
+<div class="e sp sp-divider_paper" data-sp=divider_paper data-n="Divider" style="width:952px;height:2px;left:44px;top:522px;"></div>
+<div class="e t x" style="width:200px;height:32px;left:44px;top:564px;font-size:26px;line-height:1.25;color:#12203A;text-align:left">화면 크기</div>
+<div class="e sp sp-button_paper_normal" data-sp=button_paper_normal data-n="Windowed" style="width:170px;height:60px;left:636px;top:548px;">
+<div class="e t d" data-n="Label" style="width:138px;height:30px;left:16px;top:13px;font-size:24px;line-height:1.25;color:#12203A;text-align:center">창 모드</div></div>
+<div class="e sp sp-button_primary_normal" data-sp=button_primary_normal data-n="Fullscreen" style="width:174px;height:60px;left:822px;top:548px;">
+<div class="e t d" data-n="Label" style="width:142px;height:30px;left:16px;top:13px;font-size:24px;line-height:1.25;color:#FBF7EC;text-align:center">전체 화면</div></div>
+<div class="e sp sp-button_paper_normal" data-sp=button_paper_normal data-n="Reset" style="width:290px;height:68px;left:390px;top:672px;">
+<div class="e ic" data-img="icon/icon_retry" data-tint="#12203A" data-n="Icon" style="width:32px;height:32px;left:20px;top:16px;background:#12203A;-webkit-mask-image:url(../assets/icon/icon_retry.png)"></div>
+<div class="e t d" data-n="Label" style="width:214px;height:30px;left:60px;top:17px;font-size:24px;line-height:1.25;color:#12203A;text-align:center">처음 값으로</div></div>
+<div class="e sp sp-button_secondary_normal" data-sp=button_secondary_normal data-n="Save" style="width:300px;height:68px;left:696px;top:672px;">
+<div class="e ic" data-img="icon/icon_save" data-tint="#FBF7EC" data-n="Icon" style="width:32px;height:32px;left:20px;top:16px;background:#FBF7EC;-webkit-mask-image:url(../assets/icon/icon_save.png)"></div>
+<div class="e t d" data-n="Label" style="width:224px;height:30px;left:60px;top:17px;font-size:24px;line-height:1.25;color:#FBF7EC;text-align:center">저장하고 닫기</div></div></div></div></body></html>

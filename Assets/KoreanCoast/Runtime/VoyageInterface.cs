@@ -1,205 +1,267 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
 
 namespace KoreanCoast
 {
-    // Uses a fixed design canvas for the two menus, scaled to fit the Game view.
-    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup] // The owner calls Dispose on scene teardown.
-    public sealed class VoyageInterface : IDisposable
+    [DefaultExecutionOrder(-100)]
+    public sealed partial class VoyageInterface : MonoBehaviour
     {
-        private readonly FishingOperation operation;
-        private readonly KoreanCoastBoatPlayer player;
-        private readonly BoatEquipment equipment;
-        private readonly BoatHarpoon weapon;
-        private readonly KoreaVoyage voyage;
-        private GUIStyle text, muted, heading, title, fishTitle, button, goldButton, smallButton, right;
-        private Texture2D background, card, border, gold, goldHover;
-        private Vector2 portScroll;
-        private Vector2 cargoScroll;
-        private static VoyageInterface active;
-        private static readonly Color Ink = new Color(.94f, .9f, .8f);
-        private static readonly Color Muted = new Color(.68f, .61f, .48f);
-        private static readonly Color Accent = new Color(.91f, .68f, .24f);
-        public static Rect HudRect => new Rect(16, 16, 360, 316);
-        public static Rect LoadoutRect => new Rect(Mathf.Max(390, Screen.width - 266), 16, 250, 106);
+        enum Page { Title=1, Departure, Upgrade, Hud, Map=7, Harbor, Success, Failure, Codex, Settings, Intro, Info=15 }
+        [Serializable] class Data { public Fish[] fish; public Port[] ports; }
+        [Serializable] class Fish { public string name, @base, sticker, time, timeIcon; }
+        [Serializable] class Port { public string key, name, sea, marker; }
+        [Serializable] class Messages { public Line[] strings; }
+        [Serializable] class Line { public string id, text, speaker, icon; }
 
-        public VoyageInterface(FishingOperation mission, KoreanCoastBoatPlayer boat, KoreaVoyage controller)
-        { operation = mission; player = boat; voyage = controller; equipment = boat.GetComponent<BoatEquipment>(); weapon = boat.GetComponent<BoatHarpoon>(); active = this; }
-        public static bool BlocksPointer(Vector2 point) => (active != null && (active.operation.MenuOpen || active.operation.Finished)) || HudRect.Contains(point) || LoadoutRect.Contains(point) || new Rect(Screen.width / 2f - 270, Screen.height - 48, 540, 32).Contains(point);
+        VoyageUIAssets assets;
+        Data data;
+        Dictionary<string, Line> lines;
+        readonly Dictionary<string, Sprite> art = new();
+        readonly Dictionary<Page, RectTransform> views = new();
+        FishingOperation op;
+        KoreanCoastBoatPlayer boat;
+        BoatEquipment gear;
+        BoatHarpoon weapon;
+        KoreaVoyage voyage;
+        Camera cam;
+        Page page, codexReturn, settingsReturn;
+        RectTransform root => views[page];
+        RectTransform hud => views[Page.Hud];
+        Fish target => FishFor((FishKind)op.Season);
+        Fish FishFor(FishKind kind) => Array.Find(data.fish, f => f.name == FleetRules.FishName(kind));
+        static readonly string[] Seasons = { "봄", "여름", "가을", "겨울" };
+        static readonly Color Ink = new Color32(18,32,58,255), White = new Color32(251,247,236,255), Yellow = new Color32(247,190,43,255);
+        const string Pref = "LovePeace.UI.";
+        float introTime;
+        bool tutorial;
+        int tutorialStep;
+        int lastInputFrame;
+        bool Overlay => page == Page.Map || page == Page.Info || page == Page.Settings || page == Page.Codex;
 
-        private static Texture2D Texture(Color color)
-        { var texture = new Texture2D(1, 1); texture.SetPixel(0, 0, color); texture.Apply(); return texture; }
-        private GUIStyle Label(int size, Color color, bool bold = false)
-        { return new GUIStyle(GUI.skin.label) { font = GUI.skin.font, fontSize = size, fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, normal = {textColor = color}, wordWrap = true, padding = new RectOffset(0, 0, 0, 0) }; }
-        private void EnsureStyles()
+        public void Initialize(FishingOperation mission, KoreanCoastBoatPlayer player, KoreaVoyage owner, Camera camera)
         {
-            if (text != null) return;
-            background = Texture(new Color(.115f, .098f, .072f, .98f)); card = Texture(new Color(.165f, .136f, .09f));
-            border = Texture(new Color(.36f, .28f, .14f)); gold = Texture(Accent); goldHover = Texture(new Color(1, .78f, .35f));
-            text = Label(20, Ink); muted = Label(17, Muted); heading = Label(24, Ink, true); title = Label(32, Ink, true); fishTitle = Label(46, Accent, true);
-            right = Label(22, Ink, true); right.alignment = TextAnchor.MiddleRight;
-            button = new GUIStyle(GUI.skin.button) { font = GUI.skin.font, fontSize = 20, fontStyle = FontStyle.Bold, wordWrap = true,
-                normal = {background = card, textColor = Ink}, hover = {background = border, textColor = Ink}, active = {background = border, textColor = Accent},
-                onNormal = {background = border, textColor = Accent}, onHover = {background = border, textColor = Accent} };
-            goldButton = new GUIStyle(button) { normal = {background = gold, textColor = new Color(.12f, .09f, .03f)}, hover = {background = goldHover, textColor = Color.black}, active = {background = goldHover, textColor = Color.black} };
-            smallButton = new GUIStyle(button) {fontSize = 16};
-        }
-        private void Box(Rect rect)
-        {
-            GUI.DrawTexture(rect, border);
-            GUI.DrawTexture(new Rect(rect.x + 1, rect.y + 1, rect.width - 2, rect.height - 2), background);
-        }
-        private void Row(float y, string label, string value)
-        { GUI.Label(new Rect(48, y, 380, 34), label, heading); GUI.Label(new Rect(430, y, 482, 34), value, right); }
-        private bool Action(Rect rect, string label, bool enabled = true, bool primary = false)
-        {
-            bool previous = GUI.enabled; GUI.enabled = previous && enabled;
-            bool clicked = GUI.Button(rect, label, primary ? goldButton : button); GUI.enabled = previous; return clicked;
-        }
-
-        public void Draw()
-        {
-            EnsureStyles();
-            if (operation.Finished || operation.MenuOpen) DrawMenu();
-            else DrawHud();
-        }
-        private void DrawMenu()
-        {
-            GUI.color = new Color(0, 0, 0, .65f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white;
-            Matrix4x4 previous = GUI.matrix;
-            bool harbor = operation.Screen == VoyageScreen.Harbor;
-            float height = harbor ? 1020 : 780;
-            float scale = Mathf.Min(Screen.width / 960f, Screen.height / height);
-            GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 960 * scale) * .5f, (Screen.height - height * scale) * .5f, 0), Quaternion.identity, Vector3.one * scale);
-            Box(new Rect(20, 16, 920, height - 32));
-            if (operation.Finished && !harbor) DrawResult();
-            else if (operation.Screen == VoyageScreen.Mission) DrawMission();
-            else DrawHarbor();
-            GUI.matrix = previous;
-        }
-        private void DrawMission()
-        {
-            string[] names = {"봄", "여름", "가을", "겨울"};
-            GUI.Label(new Rect(48, 42, 864, 28), "미션 " + operation.MissionNumber + " · " + names[(int)operation.Season] + " 작전 · 게임 속 하루 = 실제 2분", muted);
-            GUI.Label(new Rect(48, 85, 864, 38), "이번 주 목표 · " + operation.Target + "마리 납품", heading);
-            GUI.Label(new Rect(48, 128, 864, 66), FleetRules.FishName(operation.Season), fishTitle);
-            string[] descriptions = {"밤바다를 밝히는 오징어. 어군을 찾아 그물을 펼치고 안전하게 귀항하세요.", "여름 바다를 누비는 참치. 어창이 찰수록 불법어선의 표적이 되기 쉬워요.", "가을 연안을 따라 이동하는 고등어. 잦은 불법어선 출현에 대비하세요.", "차가운 바다의 대구. 강화된 불법어선을 피해 납품량을 지켜내세요."};
-            GUI.Label(new Rect(48, 200, 864, 52), descriptions[(int)operation.Season], muted);
-            float portTemperature = operation.TemperatureAt(operation.PortPosition(operation.SelectedPort), out bool portObserved);
-            Row(270, "적정 / 출항지 수온", new[] {"12~20°C", "22~28°C", "15~22°C", "4~12°C"}[(int)operation.Season] + " / " + portTemperature.ToString("0.0") + "°C" + (portObserved ? " 관측" : " 예시"));
-            Row(313, "주 활동 / 작전 마감", new[] {"밤", "낮", "해질녘", "오전"}[(int)operation.Season] + " / 7일차 자정");
-            Row(356, "납품 / 기본 어창", operation.Target + "마리 / " + operation.Capacity + "마리");
-            Row(399, "완수 보상", "자원 " + operation.ContractReward + " + 위판 수입");
-            GUI.Label(new Rect(48, 451, 864, 50), "커서로 그물을 놓을 곳을 고르고 좌클릭을 길게 누르면 범위가 커집니다. 위판장에서 목표 어종을 납품하고 나머지는 판매하세요.", muted);
-            GUI.Label(new Rect(48, 515, 864, 34), "출항할 항구", heading);
-            portScroll = GUI.BeginScrollView(new Rect(48, 558, 864, 118), portScroll, new Rect(0, 0, 840, Mathf.CeilToInt(operation.PortCount / 3f) * 50));
-            for (int i = 0; i < operation.PortCount; i++)
+            op = mission; boat = player; voyage = owner; cam = camera;
+            gear = boat.GetComponent<BoatEquipment>();
+            weapon = boat.GetComponent<BoatHarpoon>();
+            assets = Resources.Load<VoyageUIAssets>("KoreanCoast/VoyageUI");
+            data = JsonUtility.FromJson<Data>(assets.gameData.text);
+            lines = JsonUtility.FromJson<Messages>(assets.messages.text).strings.ToDictionary(l => l.id);
+            foreach (var s in assets.sprites) art[s.name] = s;
+            foreach (var s in assets.silhouettes) art["unknown/" + s.name] = s;
+            if (!EventSystem.current)
+                new GameObject("Voyage EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform);
+            foreach (var prefab in assets.screens)
             {
-                var rect = new Rect(i % 3 * 280, i / 3 * 50, 268, 42);
-                if (GUI.Toggle(rect, operation.SelectedPort == i, operation.PortName(i), button)) operation.SelectPort(i);
+                var id = (Page)int.Parse(prefab.name.Substring(0,2));
+                var view = (RectTransform)Instantiate(prefab, transform, false).transform;
+                view.name = prefab.name;
+                views.Add(id, view);
+                view.GetComponent<Canvas>().sortingOrder = id == Page.Hud ? 0 : 10;
+                view.gameObject.SetActive(false);
             }
-            GUI.EndScrollView();
-            if (Action(new Rect(48, 690, 864, 48), operation.PortName(operation.SelectedPort) + "에서 출항", true, true)) operation.Depart();
+            LoadSettings();
+            RestoreProgress();
+            SetupHud();
+            op.Caught += Catch;
+            op.Message += Notice;
+            Show(Page.Title);
         }
-        private void DrawHarbor()
+
+        static RectTransform R(Transform parent, string path) => (RectTransform)parent.Find(path);
+        static void Visible(Transform parent, string path, bool show) => parent.Find(path).gameObject.SetActive(show);
+        static Text Label(Transform parent, string path, object value)
         {
-            GUI.Label(new Rect(48, 42, 864, 46), operation.NearestPortName + " 위판장", title);
-            GUI.Label(new Rect(48, 95, 864, 28), operation.Day + "일차 " + operation.ClockLabel + " · 시세는 항구와 날짜마다 달라요", muted);
-            GUI.Label(new Rect(48, 143, 300, 28), "어종", muted);
-            GUI.Label(new Rect(375, 143, 130, 28), "수량", muted);
-            GUI.Label(new Rect(530, 143, 100, 28), "단가", muted);
-            GUI.Label(new Rect(640, 143, 110, 28), "금액", muted);
-            int row = 0;
-            int occupied = 0;
-            for (int i = 0; i < FishSpawnRules.All.Length; i++) if (operation.CargoOf((FishKind)i) > 0) occupied++;
-            cargoScroll = GUI.BeginScrollView(new Rect(40, 179, 888, 176), cargoScroll, new Rect(0, 0, 864, Mathf.Max(160, occupied * 42 + 8)));
-            for (int i = 0; i < FishSpawnRules.All.Length; i++)
+            var t = parent.Find(path).GetComponent<Text>();
+            t.text = value.ToString();
+            return t;
+        }
+        static void Fit(Text t)
+        {
+            t.resizeTextMaxSize = t.fontSize;
+            t.resizeTextMinSize = 18;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+        }
+        void Pic(Transform parent, string path, string name) => parent.Find(path).GetComponent<Image>().sprite = art[name];
+        static Button Click(Transform parent, string path, Action action, bool enabled = true)
+        {
+            var go = parent.Find(path).gameObject;
+            var b = go.GetComponent<Button>();
+            if (!b)
             {
-                var species = (FishKind)i; int count = operation.CargoOf(species);
-                if (count == 0) continue;
-                float y = 6 + row++ * 42;
-                bool delivery = species == (FishKind)(int)operation.Season && operation.Delivered < operation.Target;
-                GUI.Label(new Rect(8, y, 310, 32), FleetRules.FishName(species) + (species == (FishKind)(int)operation.Season ? " · 목표" : ""), text);
-                GUI.Label(new Rect(335, y, 130, 32), count + "마리", text);
-                GUI.Label(new Rect(490, y, 100, 32), delivery ? "—" : operation.UnitPrice(species).ToString(), text);
-                GUI.Label(new Rect(600, y, 110, 32), delivery ? "—" : (count * operation.UnitPrice(species)).ToString(), text);
-                if (Action(new Rect(740, y, 132, 34), delivery ? "납품" : "판매"))
-                { if (delivery) operation.DeliverCatch(); else operation.SellCatch(species); }
+                b = go.AddComponent<Button>();
+                b.targetGraphic = go.GetComponent<Image>();
+                b.targetGraphic.raycastTarget = true;
             }
-            GUI.EndScrollView();
-            if (row == 0) GUI.Label(new Rect(48, 190, 864, 36), "어창이 비어 있어요.", muted);
-            if (Action(new Rect(48, 365, 864, 46), "전부 납품·판매", operation.Cargo > 0)) operation.SettleAllCatch();
-            GUI.Label(new Rect(48, 417, 864, 28), "이번 방문 · 납품 " + operation.LastDelivery + "마리 / 판매 수입 " + operation.LastIncome + "자원", muted);
-            Row(457, "목표 납품", operation.Delivered + " / " + operation.Target + "마리");
-            Row(496, "선체 / 보유 자원", Mathf.CeilToInt(player.Health) + " / " + player.MaximumHealth + "   ·   자원 " + operation.Resources);
-            if (Action(new Rect(48, 541, 864, 46), "선체 수리 · 자원 " + operation.RepairCost, !operation.Finished && operation.RepairCost > 0 && operation.Resources >= operation.RepairCost)) operation.BuyRepair();
-            GUI.Label(new Rect(48, 598, 864, 30), "배 업그레이드 · 장비 효과는 1개 장착 / 그물 강화는 항상 적용", muted);
-            DrawUpgrade(0, BoatGear.Engine, "엔진", "속도 증가 · 바람에 덜 밀림");
-            DrawUpgrade(1, BoatGear.None, "어망", "사거리·포획 범위·보급량 증가");
-            DrawUpgrade(2, BoatGear.Hold, "어창", "실을 수 있는 양 증가 · 선체 흔들림 감소");
-            DrawUpgrade(3, BoatGear.Harpoon, "작살", "작살 피해 증가 · 발사 반동");
-            DrawUpgrade(4, BoatGear.Lamp, "등불", "조명 범위·밝기 증가 · 등불 흔들림");
-            if (Action(new Rect(48, 945, 864, 42), operation.Completed ? "작전 결과 보기" : operation.NearestPortName + "에서 출항", true, true)) operation.Depart();
+            b.navigation = new Navigation { mode = Navigation.Mode.None };
+            b.interactable = enabled;
+            b.onClick.RemoveAllListeners();
+            b.onClick.AddListener(() => action());
+            return b;
         }
-        private void DrawUpgrade(int index, BoatGear gear, string label, string description)
+        static RectTransform Copy(Transform template, Transform parent, string name)
         {
-            float x = 48 + index % 3 * 292, y = 638 + index / 3 * 153;
-            Box(new Rect(x, y, 280, 142));
-            bool net = gear == BoatGear.None;
-            int level = net ? operation.NetUpgradeLevel : equipment.Level(gear);
-            int cost = net ? operation.NetUpgradeCost : equipment.UpgradeCost(gear);
-            GUI.Label(new Rect(x + 12, y + 9, 256, 28), label + " Lv" + level + (!net && equipment.Equipped == gear ? " · 장착 중" : ""), text);
-            GUI.Label(new Rect(x + 12, y + 39, 256, 42), description, muted);
-            bool previous = GUI.enabled; GUI.enabled = !operation.Finished && level < 3 && operation.Resources >= cost;
-            if (GUI.Button(new Rect(x + 12, y + 85, 256, 28), level >= 3 ? "최대 강화" : "강화 · 자원 " + cost, smallButton))
-            { if (net) operation.BuyNetUpgrade(); else equipment.BuyUpgrade(gear); }
-            GUI.enabled = previous;
-            if (!net && GUI.Button(new Rect(x + 12, y + 115, 256, 22), equipment.Equipped == gear ? "장착 중" : "이 장비 장착", smallButton)) equipment.Equip(gear);
+            var copy = (RectTransform)Instantiate(template, parent, false);
+            copy.name = name;
+            return copy;
         }
-        private void DrawResult()
+        static void Gauge(Transform parent, string path, float value)
         {
-            GUI.Label(new Rect(48, 110, 864, 65), operation.Completed ? operation.CampaignComplete ? "4계절 작전 완료" : "작전 성공" : "작전 실패", fishTitle);
-            GUI.Label(new Rect(48, 205, 864, 100), operation.Completed ? "납품 목표를 달성했습니다.\n완수 보상 자원 " + operation.ContractReward + " 지급" : player.IsSunk ? player.SinkingReason : "7일 안에 목표 납품량을 달성하지 못했습니다.", heading);
-            Row(345, "누적 납품", operation.Delivered + " / " + operation.Target + "마리");
-            Row(399, "보유 자원", operation.Resources.ToString());
-            if (operation.Completed && !operation.CampaignComplete && Action(new Rect(48, 560, 864, 58), "다음 계절 미션 확인", true, true)) operation.NextOperation();
-            if (Action(new Rect(48, 635, 864, 58), "여름부터 다시 시작")) SceneManager.LoadScene(SceneManager.GetActiveScene().path);
+            var fill = R(parent, path);
+            float v = Mathf.Clamp01(value);
+            fill.anchorMax = new Vector2(v, 1);
+            fill.offsetMax = new Vector2(3 - 6 * v, -3);
+            fill.gameObject.SetActive(v > .02f);
         }
-        private void DrawHud()
+
+        void Show(Page next)
         {
-            Box(HudRect);
-            var small = new GUIStyle(muted) {fontSize = 15};
-            var normal = new GUIStyle(text) {fontSize = 17};
-            GUI.Label(new Rect(28, 25, 336, 28), "사랑과 평화 1호 · " + FleetRules.FishName(operation.Season), normal);
-            int seconds = Mathf.CeilToInt(operation.Remaining);
-            GUI.Label(new Rect(28, 56, 336, 24), operation.Day + "/7일차 " + operation.ClockLabel + (operation.IsNight ? " 밤" : " 낮") + " · 남은 " + seconds / 60 + ":" + (seconds % 60).ToString("00"), small);
-            GUI.Label(new Rect(28, 85, 336, 24), "납품 " + operation.Delivered + "/" + operation.Target + "   어창 " + operation.Cargo + "/" + operation.Capacity + "   그물 " + operation.Nets + "/" + operation.MaximumNets, normal);
-            GUI.Label(new Rect(28, 116, 336, 24), "선체 " + Mathf.CeilToInt(player.Health) + " / " + player.MaximumHealth, normal);
-            var fleet = operation.GetComponent<IllegalFishingBoatSpawner>();
-            GUI.Label(new Rect(28, 147, 336, 24), fleet != null ? fleet.Status + " · " + fleet.ActiveCount + "척" : "항해 중", normal);
-            GUI.Label(new Rect(28, 178, 336, 24), "추격 위험 " + FleetRules.ChasePercent(FleetRules.CargoBracket(operation.Cargo, operation.Capacity)) + "% · 오늘 출현 " + FleetRules.SpawnPercent(operation.Season, operation.Day) + "%", small);
-            GUI.Label(new Rect(28, 209, 336, 24), operation.NearestPortName + " " + Mathf.RoundToInt(operation.NearestPortDistance) + "m" + (operation.InSafePort ? " · 안전 구역 [E]" : ""), small);
-            bool automaticRain = GUI.Toggle(new Rect(28, 240, 130, 22), voyage.AutomaticRain, "습도 자동 비");
-            if(automaticRain!=voyage.AutomaticRain)voyage.SetAutomaticRain(automaticRain);
-            if(voyage.AutomaticRain)
-                GUI.Label(new Rect(165,240,200,22), "습도 " + (voyage.CurrentHumidity.HasValue?voyage.CurrentHumidity.Value.ToString("0")+"%":"자료 없음") + (voyage.IsRaining?" · 비":" · 맑음"), small);
-            else {bool rain=GUI.Toggle(new Rect(170,240,180,22),voyage.IsRaining,"비 내리기");if(rain!=voyage.IsRaining)voyage.SetRain(rain);}
-            float waterTemperature = operation.TemperatureAt(player.transform.position, out bool observed);
-            float suitability = FishSpawnRules.TemperatureWeight((FishKind)(int)operation.Season, waterTemperature);
-            GUI.Label(new Rect(28, 267, 336, 24), "수온 " + waterTemperature.ToString("0.0") + "°C · " + (observed ? "관측" : "기획 예시") + " · 목표 적합 " + Mathf.RoundToInt(suitability * 100) + "%", small);
-            if (operation.Specials != null) GUI.Label(new Rect(28, 297, 336, 24),
-                operation.Specials.WeatherLabel + " · 다음 예보 " + operation.Specials.ForecastLabel + " · 발견 " + operation.Specials.DiscoveryCount + "/4", small);
-            Box(LoadoutRect);
-            GUI.Label(new Rect(LoadoutRect.x + 12, 27, 226, 24), equipment.GearName(equipment.Equipped) + " 장착 · 자원 " + operation.Resources, normal);
-            GUI.Label(new Rect(LoadoutRect.x + 12, 57, 226, 46), weapon != null && weapon.IsAiming ? "그물 " + Mathf.RoundToInt(weapon.Charge * 100) + "% · 반경 " + weapon.PreviewRadius.ToString("0.0") + "m\n" + (weapon.AimIsValid ? "놓아서 설치 · 우클릭 취소" : "설치 불가 · 커서를 옮기세요") : "커서 조준 · 홀드로 그물 확대\n우클릭 작살 / E 입항", small);
-            GUI.Box(new Rect(Screen.width / 2f - 270, Screen.height - 48, 540, 32), "WASD 이동   ·   좌클릭 홀드 후 놓기: 그물   ·   우클릭: 작살", smallButton);
-            if (operation.ShowingNotice) GUI.Box(new Rect(Screen.width / 2f - 290, Screen.height - 96, 580, 34), operation.Notice, smallButton);
+            if (page==Page.Settings && next!=Page.Settings && next!=Page.Codex) LoadSettings();
+            page = next;
+            lastInputFrame = Time.frameCount;
+            bool atSea = op.Screen == VoyageScreen.Sailing && !op.Finished;
+            op.SetOverlay(atSea && Overlay);
+            foreach (var pair in views)
+                pair.Value.gameObject.SetActive(pair.Key == next || (pair.Key == Page.Hud && atSea && Overlay));
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
+            if (next!=Page.Hud) card.gameObject.SetActive(false);
+            switch (page)
+            {
+                case Page.Title:
+                    Click(root,"Menu/Continue", () => Prepare(continueSeason), continueSeason >= 0);
+                    Click(root,"Menu/NewGame", () => {
+                        if (PlayerPrefs.GetInt(Pref+"Intro") == 0) Show(Page.Intro);
+                        else Prepare(0);
+                    });
+                    Click(root,"Menu/Codex", OpenCodex);
+                    Click(root,"Menu/Settings", OpenSettings);
+                    Click(root,"Menu/Quit", () => Application.Quit());
+                    break;
+                case Page.Intro:
+                    introTime = Time.unscaledTime;
+                    Visible(root,"TutorialCard",false);
+                    Click(root,"Skip", EndIntro);
+                    Subtitle("INTRO_SEA");
+                    break;
+                case Page.Departure: Departure(); break;
+                case Page.Upgrade: Upgrades(); break;
+                case Page.Hud: UpdateHud(); break;
+                case Page.Map: OpenMap(); break;
+                case Page.Info: PauseMenu(); Info(); break;
+                case Page.Codex: Codex(); break;
+                case Page.Settings: PauseMenu(); Settings(); break;
+                case Page.Harbor: Harbor(); break;
+                case Page.Success: case Page.Failure: Result(); break;
+            }
         }
-        public void Dispose()
+
+        // The prototype stores its campaign indices in summer-first order.
+        int continueSeason = -1;
+
+        // Checkpoints return to preparation. Cargo and the clock belong to the current trip only.
+        void RestoreProgress()
         {
-            foreach (var texture in new[] {background, card, border, gold, goldHover}) if (texture != null) UnityEngine.Object.Destroy(texture);
-            if (active == this) active = null;
+            continueSeason=PlayerPrefs.GetInt(Pref+"season",-1);
+            if (continueSeason<0 || continueSeason>=Seasons.Length) { continueSeason=-1; return; }
+            boat.AddSalvage(PlayerPrefs.GetInt(Pref+"resources"));
+            op.RestoreNetLevel(PlayerPrefs.GetInt(Pref+"nets"));
+            foreach (var g in Gears)
+                if (g!=BoatGear.None) gear.RestoreLevel(g,PlayerPrefs.GetInt(Pref+"level."+g));
+            gear.Equip((BoatGear)PlayerPrefs.GetInt(Pref+"equipped",(int)gear.Equipped));
+        }
+        void SaveProgress()
+        {
+            PlayerPrefs.SetInt(Pref+"season",continueSeason);
+            PlayerPrefs.SetInt(Pref+"resources",op.Resources);
+            PlayerPrefs.SetInt(Pref+"nets",op.NetUpgradeLevel);
+            PlayerPrefs.SetInt(Pref+"equipped",(int)gear.Equipped);
+            foreach (var g in Gears)
+                if (g!=BoatGear.None) PlayerPrefs.SetInt(Pref+"level."+g,gear.Level(g));
+            PlayerPrefs.Save();
+        }
+        void Prepare(int season)
+        {
+            continueSeason = season;
+            op.BeginOperation(Array.IndexOf(FleetRules.Campaign, (VoyageSeason)season));
+            op.SelectPort(RecommendedPort());
+            ClearHud();
+            Show(Page.Departure);
+        }
+        void Sail()
+        {
+            if (!op.Depart()) return;
+            SaveProgress();
+            Show(Page.Hud);
+            Toast("SAIL_START");
+        }
+        void Subtitle(string id)
+        {
+            Label(root,"Subtitle/Speaker/SpeakerName",lines[id].speaker);
+            Label(root,"Subtitle/Line",lines[id].text).fontSize = largeText ? 41 : 34;
+        }
+        void EndIntro()
+        {
+            tutorial = true;
+            tutorialStep = 0;
+            PlayerPrefs.SetInt(Pref+"Intro",1);
+            PlayerPrefs.Save();
+            Prepare(0);
+        }
+        void Update()
+        {
+            if (!op || lastInputFrame == Time.frameCount) return;
+            var keys = Keyboard.current;
+            bool esc = keys != null && keys.escapeKey.wasPressedThisFrame;
+            bool map = keys != null && keys.mKey.wasPressedThisFrame;
+            bool book = keys != null && keys.iKey.wasPressedThisFrame;
+            switch (page)
+            {
+                case Page.Intro:
+                    float age = Time.unscaledTime - introTime;
+                    if (esc || age >= 6) EndIntro();
+                    else if (age > 2.7f) Subtitle("INTRO_CAPTAIN");
+                    break;
+                case Page.Hud:
+                    if (op.Finished || op.Screen != VoyageScreen.Sailing) break;
+                    if (esc) Show(Page.Info);
+                    else if (map) { if (tutorial && tutorialStep==0) tutorialStep=1; Show(Page.Map); }
+                    else if (book) OpenCodex();
+                    break;
+                case Page.Map:
+                    if (esc || map) Show(Page.Hud);
+                    else if (keys != null && keys.tKey.wasPressedThisFrame) ToggleRange();
+                    else CursorTemperature();
+                    break;
+                case Page.Info: if (esc) Show(Page.Hud); break;
+                case Page.Codex: if (esc || book) Show(codexReturn); break;
+                case Page.Settings: if (esc) CancelSettings(); else SoundInput(); break;
+                case Page.Upgrade: if (esc) Show(upgradeReturn); break;
+                case Page.Departure: if (esc) Show(Page.Title); break;
+            }
+        }
+        void LateUpdate()
+        {
+            if (!op) return;
+            if (page == Page.Hud)
+            {
+                if (op.Screen == VoyageScreen.Harbor) Show(Page.Harbor);
+                else if (op.Finished) Show(op.Completed ? Page.Success : Page.Failure);
+                else UpdateHud();
+            }
+            if (page == Page.Harbor || page == Page.Success || page == Page.Failure) AnimateReceipt();
+        }
+        void OnDestroy()
+        {
+            if (op) { op.Caught -= Catch; op.Message -= Notice; op.SetOverlay(false); }
+            DisposeMaps();
         }
     }
 }
