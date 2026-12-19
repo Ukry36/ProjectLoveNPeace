@@ -20,6 +20,27 @@ namespace KoreanCoast.Editor
         { foreach (var b in UnityEngine.Object.FindObjectsByType<IllegalFishingBoat>()) UnityEngine.Object.DestroyImmediate(b.gameObject); }
         private static void Begin(FishingOperation op, int index) { op.BeginOperation(index); op.Depart(); }
 
+        private static void BeginAtSea(FishingOperation op, KoreanCoastBoatPlayer player, Vector3 open, int index)
+        {
+            Begin(op, index); ClearEnemies(); player.transform.position = open;
+            Update(op);
+            Field(op, "departureTime", Time.time - 70);
+            Property(op, "Elapsed", 70f);
+        }
+
+        private static void SetNextRoll(float min, float max)
+        {
+            for (int seed = 0; seed < 1000; seed++)
+            {
+                UnityEngine.Random.InitState(seed);
+                float roll = UnityEngine.Random.value;
+                if (roll < min || roll >= max) continue;
+                UnityEngine.Random.InitState(seed);
+                return;
+            }
+            throw new InvalidOperationException("No matching random seed");
+        }
+
         [MenuItem("Tools/Love and Peace/Validate Fishing Operation (Play Mode)")]
         public static string Run()
         {
@@ -39,15 +60,22 @@ namespace KoreanCoast.Editor
             {
                 Begin(op, 0);
                 Require(op.Season == VoyageSeason.Summer && op.Day == 1 && op.Remaining > 839, "Summer/day clock bootstrap failed");
-                Require(!op.CanSpawn && !fleet.RollSpawn(), "Summer first 60s spawn protection failed");
+                Require(!op.CanSpawn && !fleet.RollSpawn(), "Port spawn protection failed");
                 int[] thresholds = {0, 7, 8, 11, 12, 16, 17, 21, 22, 24};
                 int[] brackets = {0, 0, 1, 1, 2, 2, 3, 3, 4, 4};
                 for (int i = 0; i < thresholds.Length; i++) Require(FleetRules.CargoBracket(thresholds[i], 24) == brackets[i], "Cargo threshold mismatch");
                 Require(FleetRules.CargoBracket(22, 36) == 2 && FleetRules.CargoBracket(33, 36) == 4, "Expanded hold ratio failed");
-                Require(FleetRules.SpawnPercent(VoyageSeason.Summer, 1) == 30 && FleetRules.SpawnPercent(VoyageSeason.Autumn, 4) == 65 &&
-                    FleetRules.SpawnPercent(VoyageSeason.Winter, 7) == 22 && FleetRules.SpawnPercent(VoyageSeason.Spring, 3) == 52, "Monthly probability table mismatch");
+                float[] chances = { 25, 35, 45, 55 };
+                for (int i = 0; i < chances.Length; i++)
+                {
+                    var season = FleetRules.Campaign[i];
+                    Require(Mathf.Approximately(FleetRules.SpawnPercent(season, 2, 2), chances[i]) &&
+                        Mathf.Approximately(FleetRules.SpawnPercent(season, 1, 1), chances[i] * .5f) &&
+                        Mathf.Approximately(FleetRules.SpawnPercent(season, 3, 3), chances[i] * .3f) &&
+                        Mathf.Approximately(FleetRules.SpawnPercent(season, 1, 3), chances[i] * .3f), "Fleet probability mismatch: " + season);
+                }
                 Require(!op.IsPlayableWater(area.SailingBounds.max + Vector3.right * 5, 5), "Map edge spawning allowed");
-                results.Add("PASS summer bootstrap, 60s protection, cargo thresholds/capacity, monthly risks");
+                results.Add("PASS summer bootstrap, port protection, cargo thresholds/capacity, seasonal probabilities and modifiers");
 
                 Vector3 open = savedPosition;
                 bool found = false;
@@ -58,6 +86,20 @@ namespace KoreanCoast.Editor
                         if (!area.IsDangerous(candidate) && area.IsSeaPath(candidate, candidate, 30) && !op.IsPortSafe(candidate)) { open = candidate; found = true; }
                     }
                 Require(found, "No open sea fixture"); player.transform.position = open;
+                Update(op);
+                Property(op, "Elapsed", 19.99f);
+                Require(!op.CanSpawn && !fleet.RollSpawn(), "Early first departure spawn");
+                Property(op, "Elapsed", 20f);
+                Require(op.CanSpawn && !op.CanChase, "Spawn and chase protections should be independent");
+                player.transform.position = op.NearestPort; Update(op);
+                Require(!op.CanSpawn, "Safe port allowed a spawn");
+                player.transform.position = open; Update(op);
+                float exit = op.Elapsed;
+                Property(op, "Elapsed", exit + 7.99f);
+                Require(!op.CanSpawn, "Port exit protection ended early");
+                Property(op, "Elapsed", exit + 8);
+                Require(op.CanSpawn, "Port exit protection did not expire");
+                results.Add("PASS first 20 seconds and repeated 8 second port exit protection");
                 int nets = op.Nets;
                 Require(!op.TryThrowNet(open + Vector3.right * 100) && op.Nets == nets, "Out-of-range net consumed supply");
                 var schools = Read<List<FishingSchool>>(op, "schools");
@@ -84,8 +126,7 @@ namespace KoreanCoast.Editor
                 Require(op.NextOperation() && op.Season == VoyageSeason.Autumn && !op.Finished && op.Cargo == 0, "Autumn progression failed");
                 results.Add("PASS port delivery/resupply, one repair per visit, victory, summer-to-autumn progression");
 
-                Begin(op, 0); ClearEnemies(); player.transform.position = open;
-                Field(op, "departureTime", Time.time - 70); Property(op, "Elapsed", 70f);
+                BeginAtSea(op, player, open, 0);
                 op.AddCargo(24);
                 Require(fleet.RollSpawn() && fleet.ActiveCount == 1, "Summer fleet composition failed");
                 Require(!fleet.RollSpawn(), "Overlapping fleets spawned");
@@ -120,36 +161,65 @@ namespace KoreanCoast.Editor
                 Require(enemy.IsDefeated && player.Salvage == salvage + 5, "Capture reward repeated/missing");
                 results.Add("PASS one summer fleet, alarm, guaranteed full-cargo chase, proximity reset, fleet-wide loot cap, retreat, one capture reward");
 
-                Begin(op, 1); ClearEnemies(); player.transform.position = open;
-                Field(op, "departureTime", Time.time - 70); Property(op, "Elapsed", 70f);
+                BeginAtSea(op, player, open, 1);
                 Require(fleet.RollSpawn() && fleet.ActiveCount >= 1 && fleet.ActiveCount <= 2, "Autumn composition failed");
-                Begin(op, 2); ClearEnemies(); player.transform.position = open;
-                Field(op, "departureTime", Time.time - 70); Property(op, "Elapsed", 70f);
+                BeginAtSea(op, player, open, 2);
                 Require(fleet.RollSpawn(), "Winter spawn failed");
                 Require(UnityEngine.Object.FindObjectsByType<IllegalFishingBoat>().All(b => Mathf.Abs(b.Health - 104) < .1f), "Winter health failed");
-                Begin(op, 3); ClearEnemies(); player.transform.position = open;
-                Field(op, "departureTime", Time.time - 70); Property(op, "Elapsed", 70f);
+                BeginAtSea(op, player, open, 3);
                 Require(fleet.RollSpawn() && fleet.ActiveCount >= 2 && fleet.ActiveCount <= 3, "Spring fleet failed");
                 results.Add("PASS autumn/winter/spring fleet compositions and winter durability");
 
-                Begin(op, 0); ClearEnemies(); player.transform.position = open;
-                Field(op, "departureTime", Time.time - 700); Property(op, "Elapsed", 600f); Update(fleet);
-                Require(fleet.ActiveCount == 1, "Summer day-six practice encounter failed");
-                fleet.Withdraw("test"); ClearEnemies(); Update(fleet);
-                Require(!fleet.RollSpawn(), "45 second encounter cooldown failed");
-                Begin(op, 0); ClearEnemies(); player.transform.position = open;
-                Field(op, "departureTime", Time.time - 70); Property(op, "Elapsed", 70f);
-                op.ExternalDanger = true; Update(fleet);
-                Require(!fleet.RollSpawn(), "External danger deferral failed"); op.ExternalDanger = false;
-                Field(fleet, "pending", true); Field(fleet, "rolledDay", 1); op.ExternalDanger = true;
-                Property(op, "Elapsed", 121f);
-                int seed = 0;
-                for (; seed < 100; seed++) { UnityEngine.Random.InitState(seed); if (UnityEngine.Random.value > .3f) break; }
-                UnityEngine.Random.InitState(seed); Update(fleet);
-                Require(!Read<bool>(fleet, "pending"), "Deferred encounter survived its day"); op.ExternalDanger = false;
+                Require(Read<int>(fleet, "totalEncounters") == 1 && Read<bool>(fleet.Boats[0], "motherShip"), "Spring fleet count or mother ship");
+                BeginAtSea(op, player, open, 0);
+                // Temporary port rings block the first two search bands but leave the innermost sea clear.
+                var ports = Read<List<Vector3>>(op, "ports");
+                int originalCount = ports.Count;
+                try
+                {
+                    for (int i = 0; i < 32; i++)
+                    {
+                        float angle = i * Mathf.PI / 16;
+                        ports.Add(open + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * 57.5f);
+                    }
+                    UnityEngine.Random.InitState(42);
+                    Require(fleet.RollSpawn(), "Expanded search failed");
+                    Vector3 position = fleet.Boats[0].transform.position;
+                    float distance = Vector3.Distance(open, position);
+                    Require(distance >= 31.99f && distance < 35 && !op.IsPortSafe(position) &&
+                        op.IsPlayableWater(position, 6) && area.IsSeaPath(position, open, .2f), "Unsafe fallback position");
+                }
+                finally { ports.RemoveRange(originalCount, ports.Count - originalCount); }
+                results.Add("PASS expanded position search, port exclusions, water clearance and sea path");
+                BeginAtSea(op, player, open, 0);
+                op.ExternalDanger = true;
+                SetNextRoll(.13f, .24f); Update(fleet);
+                Require(fleet.ActiveCount == 0, "First two encounters should have half chance");
+                SetNextRoll(0, .12f);
+                Property(op, "Elapsed", 71.99f); Update(fleet);
+                Require(fleet.ActiveCount == 0, "Checked before two seconds");
+                Property(op, "Elapsed", 72f); Update(fleet);
+                Require(fleet.ActiveCount == 1, "Two second retry or ExternalDanger independence failed");
+                op.ExternalDanger = false;
+                fleet.Withdraw(null); ClearEnemies(); Update(fleet);
+                Property(op, "Elapsed", 76.99f);
+                Require(!fleet.RollSpawn(), "Withdrawal cooldown ended early");
+                Property(op, "Elapsed", 77f);
+                Require(fleet.RollSpawn(), "Withdrawal cooldown did not expire");
+                fleet.Boats[0].TakeDamage(1000);
+                Property(op, "Elapsed", 81.99f);
+                Require(!fleet.RollSpawn(), "Capture cooldown ended early");
+                Property(op, "Elapsed", 82f); SetNextRoll(.13f, .24f); Update(fleet);
+                Require(fleet.ActiveCount == 1, "Third encounter should use full chance");
+                ClearEnemies(); Update(fleet);
+                Property(op, "Elapsed", 87f); SetNextRoll(.08f, .12f); Update(fleet);
+                Require(fleet.ActiveCount == 0, "Burst suppression failed");
+                Property(op, "Elapsed", 132f); SetNextRoll(.08f, .12f); Update(fleet);
+                Require(fleet.ActiveCount == 1, "60 second window did not expire across day change");
+                results.Add("PASS two second retries, ExternalDanger, withdrawal/capture cooldowns, encounter window and reset");
                 Property(op, "Elapsed", 840f); Update(op);
                 Require(op.Failed && player.OperationStopped && !fleet.RollSpawn(), "Deadline/gameover freeze failed");
-                results.Add("PASS day-six fallback, encounter cooldown, external-danger deferral, deadline failure/freeze");
+                results.Add("PASS deadline failure/freeze");
             }
             finally
             {

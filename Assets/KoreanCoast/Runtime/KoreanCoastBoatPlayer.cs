@@ -51,6 +51,7 @@ namespace KoreanCoast
             equipment = GetComponent<BoatEquipment>();
         }
 
+        internal void RestoreSalvage(int amount) => Salvage = Mathf.Max(0, amount);
         public void AddSalvage(int amount) => Salvage += Mathf.Max(0, amount);
         public bool TrySpendSalvage(int amount)
         {

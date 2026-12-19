@@ -6,8 +6,21 @@ namespace KoreanCoast
     public static class FleetRules
     {
         public static readonly VoyageSeason[] Campaign = { VoyageSeason.Summer, VoyageSeason.Autumn, VoyageSeason.Winter, VoyageSeason.Spring };
-        private static readonly int[,] Chances = { {39, 52, 33}, {30, 24, 20}, {50, 65, 64}, {59, 45, 22} };
-        public static int SpawnPercent(VoyageSeason season, int day) => Chances[(int)season, day <= 2 ? 0 : day <= 5 ? 1 : 2];
+        public static float SpawnPercent(VoyageSeason season, int totalEncounters, int recentEncounters)
+        {
+            float chance = season switch
+            {
+                VoyageSeason.Summer => 25,
+                VoyageSeason.Autumn => 35,
+                VoyageSeason.Winter => 45,
+                VoyageSeason.Spring => 55,
+                _ => throw new System.ArgumentOutOfRangeException(nameof(season))
+            };
+            float multiplier = totalEncounters < 2 ? .5f : 1f;
+            if (recentEncounters >= 3) multiplier = Mathf.Min(multiplier, .3f);
+            return chance * multiplier;
+        }
+
         public static int CargoBracket(int count, int capacity)
         {
             float ratio = count / (float)Mathf.Max(1, capacity);

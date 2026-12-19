@@ -27,7 +27,8 @@ namespace KoreanCoast
         private bool dockedThisVisit;
         private int campaignIndex;
         private float departureTime;
-        private bool firstDeparture;
+        private bool firstDeparture, wasInSafePort;
+        private float portExitProtectionUntil;
         private float resumeTimeScale = 1;
         private bool ownsPause;
         public VoyageScreen Screen { get; private set; } = VoyageScreen.Mission;
@@ -100,7 +101,7 @@ namespace KoreanCoast
         public bool Completed { get; private set; }
         public bool Failed { get; private set; }
         public bool Finished => Completed || Failed || (player != null && player.IsSunk);
-        public bool ExternalDanger { get; set; } // Boss/typhoon systems can defer the daily encounter here.
+        public bool ExternalDanger { get; set; }
         public bool InSafePort => player != null && NearestPortDistance <= portSafeRadius;
         public float NearestPortDistance => ports.Count == 0 ? float.PositiveInfinity : Vector3.Distance(player.transform.position, ports[NearestPortIndex]);
         public int NearestPortIndex
@@ -120,8 +121,8 @@ namespace KoreanCoast
         public float NetRemaining => Mathf.Max(0, netUntil - Time.time);
         public bool NetActive => netRing != null;
         public bool CanChase => !MenuOpen && !Finished && !InSafePort && Time.time - departureTime >= (Season == VoyageSeason.Summer ? 60 : 30);
-        public bool CanSpawn => !MenuOpen && !Finished && !InSafePort && !ExternalDanger &&
-            (Specials == null || !Specials.CrisisActive) && (Season != VoyageSeason.Summer || Time.time - departureTime >= 60);
+        public bool CanSpawn => !MenuOpen && !Finished && Elapsed >= 20 && !wasInSafePort && !InSafePort &&
+            Elapsed >= portExitProtectionUntil && (Specials == null || !Specials.CrisisActive);
 
         public void Initialize(KoreaVoyage controller, KoreanCoastBoatPlayer boat, KoreaSailingArea sailing)
         {
@@ -148,6 +149,7 @@ namespace KoreanCoast
             System.Array.Clear(cargoBySpecies, 0, cargoBySpecies.Length);
             LastDelivery = LastIncome = 0; firstDeparture = true;
             departureTime = Time.time; dockedThisVisit = false;
+            portExitProtectionUntil = 0;
             if (netRing != null) Destroy(netRing.gameObject);
             netRing = null;
             foreach (var school in schools) if (school != null) Destroy(school.gameObject);
@@ -168,7 +170,13 @@ namespace KoreanCoast
             if (MenuOpen) return;
             Elapsed += Time.deltaTime;
             if (Remaining <= 0) { Failed = true; player.SetOperationStopped(true); PauseWorld(); Notify("계약 실패 · 7일 내 납품량 부족", 10); return; }
-            if (!InSafePort) dockedThisVisit = false;
+            bool inSafePort = InSafePort;
+            if (!inSafePort)
+            {
+                dockedThisVisit = false;
+                if (wasInSafePort) portExitProtectionUntil = Elapsed + 8;
+            }
+            wasInSafePort = inSafePort;
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) TryDock();
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -249,6 +257,7 @@ namespace KoreanCoast
             if (OverlayOpen || !MenuOpen || Finished) return false;
             if (Screen == VoyageScreen.Mission) player.transform.position = ports[SelectedPort];
             if (firstDeparture) { departureTime = Time.time; firstDeparture = false; }
+            wasInSafePort = InSafePort;
             Screen = VoyageScreen.Sailing; ResumeWorld(); player.SetOperationStopped(false);
             SpawnSchools(); Notify("출항 · 좌클릭 홀드로 그물 크기 조절 / 우클릭 작살", 5);
             return true;

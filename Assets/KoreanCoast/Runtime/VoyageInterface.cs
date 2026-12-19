@@ -28,6 +28,7 @@ namespace KoreanCoast
         FishingOperation op;
         KoreanCoastBoatPlayer boat;
         BoatEquipment gear;
+        BoatGear startingGear;
         BoatHarpoon weapon;
         KoreaVoyage voyage;
         Camera cam;
@@ -49,6 +50,7 @@ namespace KoreanCoast
         {
             op = mission; boat = player; voyage = owner; cam = camera;
             gear = boat.GetComponent<BoatEquipment>();
+            startingGear = gear.Equipped;
             weapon = boat.GetComponent<BoatHarpoon>();
             assets = Resources.Load<VoyageUIAssets>("KoreanCoast/VoyageUI");
             data = JsonUtility.FromJson<Data>(assets.gameData.text);
@@ -145,10 +147,7 @@ namespace KoreanCoast
             {
                 case Page.Title:
                     Click(root,"Menu/Continue", () => Prepare(continueSeason), continueSeason >= 0);
-                    Click(root,"Menu/NewGame", () => {
-                        if (PlayerPrefs.GetInt(Pref+"Intro") == 0) Show(Page.Intro);
-                        else Prepare(0);
-                    });
+                    Click(root,"Menu/NewGame", NewGame);
                     Click(root,"Menu/Codex", OpenCodex);
                     Click(root,"Menu/Settings", OpenSettings);
                     Click(root,"Menu/Quit", () => Application.Quit());
@@ -179,7 +178,7 @@ namespace KoreanCoast
         {
             continueSeason=PlayerPrefs.GetInt(Pref+"season",-1);
             if (continueSeason<0 || continueSeason>=Seasons.Length) { continueSeason=-1; return; }
-            boat.AddSalvage(PlayerPrefs.GetInt(Pref+"resources"));
+            boat.RestoreSalvage(PlayerPrefs.GetInt(Pref+"resources"));
             op.RestoreNetLevel(PlayerPrefs.GetInt(Pref+"nets"));
             foreach (var g in Gears)
                 if (g!=BoatGear.None) gear.RestoreLevel(g,PlayerPrefs.GetInt(Pref+"level."+g));
@@ -195,10 +194,27 @@ namespace KoreanCoast
                 if (g!=BoatGear.None) PlayerPrefs.SetInt(Pref+"level."+g,gear.Level(g));
             PlayerPrefs.Save();
         }
-        void Prepare(int season)
+        void NewGame()
+        {
+            tutorial = PlayerPrefs.GetInt(Pref+"Intro") == 0;
+            tutorialStep = 0;
+            if (tutorial) Show(Page.Intro);
+            else Prepare((int)VoyageSeason.Spring, newGame: true);
+        }
+        void Prepare(int season, bool newGame = false)
         {
             continueSeason = season;
             op.BeginOperation(Array.IndexOf(FleetRules.Campaign, (VoyageSeason)season));
+            if (newGame)
+            {
+                // BeginOperation clears cargo and restores the hull before Equip checks them.
+                boat.RestoreSalvage(0);
+                op.RestoreNetLevel(0);
+                foreach (var g in Gears)
+                    if (g != BoatGear.None) gear.RestoreLevel(g, 0);
+                gear.Equip(startingGear);
+                SaveProgress();
+            }
             op.SelectPort(RecommendedPort());
             ClearHud();
             Show(Page.Departure);
@@ -217,11 +233,8 @@ namespace KoreanCoast
         }
         void EndIntro()
         {
-            tutorial = true;
-            tutorialStep = 0;
             PlayerPrefs.SetInt(Pref+"Intro",1);
-            PlayerPrefs.Save();
-            Prepare(0);
+            Prepare((int)VoyageSeason.Spring, newGame: true);
         }
         void Update()
         {
