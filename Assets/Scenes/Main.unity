@@ -354,7 +354,6 @@ GameObject:
   - component: {fileID: 387436053}
   - component: {fileID: 387436052}
   - component: {fileID: 387436051}
-  - component: {fileID: 387436054}
   m_Layer: 0
   m_Name: Stage Weather Player
   m_TagString: Untagged
@@ -388,7 +387,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ec21f043dc7417fa556003efeb55c73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LoveNPeace.Weather.StageWeatherPlayer
-  playOnStart: 0
+  playOnStart: 1
   startingLatitude: 37.4554
   startingLongitude: 131.1144
   startingYear: 2025
@@ -396,21 +395,6 @@ MonoBehaviour:
   secondsPerObservationHour: 1
   stageAnchor: {fileID: 0}
   metresPerMapUnit: 500
---- !u!114 &387436054
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 387436050}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37b517ddf6668a1498eff196cf9b2030, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::KoreanCoast.VoyageWeather
-  rainHumidity: 90
-  stormWind: 12
-  stormWaveHeight: 2.5
 --- !u!4 &387436053
 Transform:
   m_ObjectHideFlags: 0
@@ -7858,7 +7842,7 @@ MonoBehaviour:
   visual: {fileID: 720009715}
   sailingArea: {fileID: 1826234597}
   movementCamera: {fileID: 763521745}
-  stageWeather: {fileID: 387436052}
+  stageWeather: {fileID: 0}
   windDriftScale: 0.4
   modelForwardYaw: -90
   collisionRadius: 4.733039

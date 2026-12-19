@@ -18,10 +18,7 @@ namespace KoreanCoast.Editor
         private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
         private static void ClearEnemies()
         { foreach (var b in UnityEngine.Object.FindObjectsByType<IllegalFishingBoat>()) UnityEngine.Object.DestroyImmediate(b.gameObject); }
-        private static void Begin(FishingOperation op, int index) {
-            op.BeginOperation(index); op.Depart();
-            if (op.Special != null) UnityEngine.Object.DestroyImmediate(op.Special.gameObject);
-        }
+        private static void Begin(FishingOperation op, int index) { op.BeginOperation(index); op.Depart(); }
 
         [MenuItem("Tools/Love and Peace/Validate Fishing Operation (Play Mode)")]
         public static string Run()
@@ -32,7 +29,6 @@ namespace KoreanCoast.Editor
             var area = UnityEngine.Object.FindAnyObjectByType<KoreaSailingArea>();
             var fleet = UnityEngine.Object.FindAnyObjectByType<IllegalFishingBoatSpawner>();
             var gear = player.GetComponent<BoatEquipment>();
-            using var profile = new VoyageValidationProfile(op, player);
             int savedSalvage = player.Salvage;
             var savedRandom = UnityEngine.Random.state;
             Vector3 savedPosition = player.transform.position;

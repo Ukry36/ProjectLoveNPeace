@@ -21,7 +21,6 @@ namespace KoreanCoast
         private void Update()
         {
             if (!launched || player == null || player.IsSunk || player.OperationStopped) { Destroy(gameObject); return; }
-            if (player.Operation != null && player.Operation.MenuOpen) return;
             float travel = Mathf.Min(speed * Time.deltaTime, remaining);
             Vector3 from = transform.position, to = from + direction * travel;
             if (area == null || !area.IsSeaPath(from, to, 0.1f)) { Destroy(gameObject); return; }
@@ -35,10 +34,6 @@ namespace KoreanCoast
                     if (Intersects(from, to, enemy.transform.position, enemy.CollisionRadius, out float along) && along < nearest)
                     { closest = enemy; nearest = along; }
                 }
-                var special = player.Operation != null ? player.Operation.Special : null;
-                if (special != null && !special.Resolved && special.Hostile &&
-                    Intersects(from, to, special.transform.position, 3, out float contact) && contact < nearest)
-                { special.Harpooned(); Destroy(gameObject); return; }
                 if (closest != null) { closest.TakeDamage(damage); Destroy(gameObject); return; }
             }
             else if (Intersects(from, to, player.transform.position, player.CollisionRadius, out _))
@@ -48,7 +43,7 @@ namespace KoreanCoast
             if (remaining <= 0) Destroy(gameObject);
         }
 
-        internal static bool Intersects(Vector3 from, Vector3 to, Vector3 target, float radius, out float along)
+        private static bool Intersects(Vector3 from, Vector3 to, Vector3 target, float radius, out float along)
         {
             from.y = to.y = target.y = 0;
             var segment = to - from;

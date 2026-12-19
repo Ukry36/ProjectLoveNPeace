@@ -18,7 +18,6 @@ Shader "LoveAndPeace/StageOcean"
             float4 _Layout, _PreviousLayout, _Waves[6], _Groups[6];
             float _FieldBlend;
             half4 _SeaColor;
-            half _VoyageNight;
 
             float3 SampleHeights(float2 xz, float4 layout, float4 field[25])
             {
@@ -122,8 +121,6 @@ Shader "LoveAndPeace/StageOcean"
                 half fresnel = 0.045h + 0.86h * pow(1.0h - saturate(dot(view, normal)), 3.0h);
                 half3 sky = lerp(half3(0.66h,0.76h,0.79h), half3(0.19h,0.36h,0.52h),
                     smoothstep(0.0h, 0.78h, reflection.y));
-                half3 nightTint = lerp(half3(1, 1, 1), half3(.18h, .25h, .40h), _VoyageNight);
-                sky *= nightTint;
                 half relief = clamp(i.relief.z * 0.32h + 1.28h * (dot(normal, sun.direction) - 0.78h), -0.66h, 0.78h);
                 half3 body = _SeaColor.rgb * (0.90h + relief);
                 body += saturate(i.relief.z * 0.70h) * half3(0.002h, 0.036h, 0.030h);
@@ -132,7 +129,7 @@ Shader "LoveAndPeace/StageOcean"
                 sea += sun.color * (0.09h * pow(sunFacing, 12.0h) + 0.60h * pow(sunFacing, 80.0h));
                 half flecks = smoothstep(0.30h, 0.82h, fine.x + 0.36h * (chop.x - 0.5h));
                 half froth = smoothstep(0.58h, 0.97h, i.foam + 0.24h * chop.x) * i.foam * flecks;
-                return half4(lerp(sea, half3(0.64h, 0.81h, 0.82h) * nightTint, froth * 0.70h), 1);
+                return half4(lerp(sea, half3(0.64h, 0.81h, 0.82h), froth * 0.70h), 1);
             }
             ENDHLSL
         }

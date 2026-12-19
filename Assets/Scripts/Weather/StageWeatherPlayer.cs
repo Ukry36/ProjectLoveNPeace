@@ -43,16 +43,6 @@ namespace LoveNPeace.Weather
 
         /// <summary>Starts a stage at a WGS84 latitude and longitude in degrees.</summary>
         public bool TryStartStage(double latitude, double longitude, int year, int month)
-            => StartPlayback(latitude, longitude, year, month, false);
-
-        public bool TryStartVoyageMonth(int month, float secondsPerDay)
-        {
-            if (!StartPlayback(startingLatitude, startingLongitude, startingYear, month, true)) return false;
-            secondsPerObservationHour = secondsPerDay / 24f;
-            return true;
-        }
-
-        private bool StartPlayback(double latitude, double longitude, int year, int month, bool koreaVoyage)
         {
             if (!WeatherGridDatabase.Instance.TryCreatePlayback(latitude, longitude, year, month, out var next))
                 return false;
@@ -63,14 +53,6 @@ namespace LoveNPeace.Weather
             stageOrigin = new Vector2(origin.x, origin.z);
             latitudePerUnit = metresPerMapUnit / 111320d;
             longitudePerUnit = latitudePerUnit / Math.Cos(latitude * Math.PI / 180d);
-            if (koreaVoyage)
-            {
-                // Korea.fbx is centred at 38 N, 128 E with kilometre map units (+X east, +Z north).
-                latitudePerUnit = 1d / 111.32d;
-                longitudePerUnit = latitudePerUnit / Math.Cos(38d * Math.PI / 180d);
-                stageOrigin = new Vector2((float)((longitude - 128d) / longitudePerUnit),
-                    (float)((latitude - 38d) / latitudePerUnit));
-            }
             playback = next;
             ActiveStream = stream;
             observationIndex = 0;
@@ -96,16 +78,6 @@ namespace LoveNPeace.Weather
             Vector2 offset = worldXZ - stageOrigin;
             return TrySample(ActiveStream.Latitude + offset.y * latitudePerUnit,
                 ActiveStream.Longitude + offset.x * longitudePerUnit, out sample);
-        }
-
-        public bool TryForecastWorld(Vector2 position, bool next, out WeatherGridSample sample)
-        {
-            sample = default;
-            int hour = observationIndex / 6 * 6 + (next ? 6 : 0);
-            if (playback == null || hour >= StageWeatherStream.HourCount) return false;
-            Vector2 offset = position - stageOrigin;
-            return playback.TrySample(ActiveStream.Latitude + offset.y * latitudePerUnit,
-                ActiveStream.Longitude + offset.x * longitudePerUnit, hour, 0, out sample);
         }
 
         private void Update()

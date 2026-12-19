@@ -19,7 +19,6 @@ namespace KoreanCoast.Editor
             if (!Application.isPlaying) throw new InvalidOperationException("Enter Play mode first.");
             var player = UnityEngine.Object.FindAnyObjectByType<KoreanCoastBoatPlayer>();
             var op = player.Operation;
-            using var profile = new VoyageValidationProfile(op, player);
             var weapon = player.GetComponent<BoatHarpoon>();
             var gear = player.GetComponent<BoatEquipment>();
             var fleet = op.GetComponent<IllegalFishingBoatSpawner>();

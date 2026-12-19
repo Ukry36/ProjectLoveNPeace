@@ -71,7 +71,7 @@ namespace KoreanCoast
 
         public void Tick(float deltaTime)
         {
-            if (area == null || player == null || player.IsSunk || player.OperationStopped || (player.Operation != null && player.Operation.MenuOpen)) return;
+            if (area == null || player == null || player.IsSunk || player.OperationStopped) return;
             if (IsDefeated) return;
             if ((fleet == null && Time.time >= expiry) || (transform.position - player.transform.position).sqrMagnitude > 180f * 180f)
             { Destroy(gameObject); return; }
