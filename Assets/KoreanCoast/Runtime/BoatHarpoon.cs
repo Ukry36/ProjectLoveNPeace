@@ -144,7 +144,8 @@ namespace KoreanCoast
             direction.Normalize();
             var origin = transform.position + direction * (player.CollisionRadius + .6f) + Vector3.up * 1.5f;
             var node = Instantiate(projectilePrefab, origin, Quaternion.identity);
-            node.GetComponent<BoatHarpoonProjectile>().Launch(sailingArea, player, direction, Damage, true, 65, 50);
+            float rangeScale = player.Operation != null && player.Operation.Specials != null ? player.Operation.Specials.HarpoonRangeMultiplier : 1;
+            node.GetComponent<BoatHarpoonProjectile>().Launch(sailingArea, player, direction, Damage, true, 65, 50 * rangeScale);
             nextFire = Time.time + fireInterval;
             if (equipment != null) equipment.ReactToShot();
             return true;

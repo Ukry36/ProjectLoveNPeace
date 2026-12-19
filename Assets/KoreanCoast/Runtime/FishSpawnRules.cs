@@ -88,7 +88,7 @@ namespace KoreanCoast
             float first=0,second=0;
             for(int i=0;i<weights.Length;i++)if(All[i].Grade==1)first+=weights[i];else second+=weights[i];
             chosen=FishKind.Squid;if(first+second<=0)return false;
-            // Special encounter behaviour is not implemented yet; its 1% is returned to ordinary grades 55:44.
+            // Ordinary selector only: FishingOperation routes the global 1% to SpecialEncounterDirector first.
             int grade=first<=0?2:second<=0?1:tierRoll<55f/99?1:2;
             float roll=Mathf.Clamp(speciesRoll,0,.999999f)*(grade==1?first:second);
             for(int i=0;i<weights.Length;i++)if(All[i].Grade==grade&&weights[i]>0){chosen=(FishKind)i;roll-=weights[i];if(roll<0)return true;}

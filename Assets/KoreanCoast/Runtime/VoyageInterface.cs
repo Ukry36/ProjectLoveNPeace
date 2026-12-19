@@ -21,7 +21,7 @@ namespace KoreanCoast
         private static readonly Color Ink = new Color(.94f, .9f, .8f);
         private static readonly Color Muted = new Color(.68f, .61f, .48f);
         private static readonly Color Accent = new Color(.91f, .68f, .24f);
-        public static Rect HudRect => new Rect(16, 16, 360, 286);
+        public static Rect HudRect => new Rect(16, 16, 360, 316);
         public static Rect LoadoutRect => new Rect(Mathf.Max(390, Screen.width - 266), 16, 250, 106);
 
         public VoyageInterface(FishingOperation mission, KoreanCoastBoatPlayer boat, KoreaVoyage controller)
@@ -188,6 +188,8 @@ namespace KoreanCoast
             float waterTemperature = operation.TemperatureAt(player.transform.position, out bool observed);
             float suitability = FishSpawnRules.TemperatureWeight((FishKind)(int)operation.Season, waterTemperature);
             GUI.Label(new Rect(28, 267, 336, 24), "수온 " + waterTemperature.ToString("0.0") + "°C · " + (observed ? "관측" : "기획 예시") + " · 목표 적합 " + Mathf.RoundToInt(suitability * 100) + "%", small);
+            if (operation.Specials != null) GUI.Label(new Rect(28, 297, 336, 24),
+                operation.Specials.WeatherLabel + " · 다음 예보 " + operation.Specials.ForecastLabel + " · 발견 " + operation.Specials.DiscoveryCount + "/4", small);
             Box(LoadoutRect);
             GUI.Label(new Rect(LoadoutRect.x + 12, 27, 226, 24), equipment.GearName(equipment.Equipped) + " 장착 · 자원 " + operation.Resources, normal);
             GUI.Label(new Rect(LoadoutRect.x + 12, 57, 226, 46), weapon != null && weapon.IsAiming ? "그물 " + Mathf.RoundToInt(weapon.Charge * 100) + "% · 반경 " + weapon.PreviewRadius.ToString("0.0") + "m\n" + (weapon.AimIsValid ? "놓아서 설치 · 우클릭 취소" : "설치 불가 · 커서를 옮기세요") : "커서 조준 · 홀드로 그물 확대\n우클릭 작살 / E 입항", small);

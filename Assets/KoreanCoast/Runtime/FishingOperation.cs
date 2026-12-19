@@ -47,6 +47,10 @@ namespace KoreanCoast
         private Material fishMaterial, ringMaterial;
         private readonly int[] cargoBySpecies = new int[14];
         private FishWaterField fishWater;
+        public SpecialEncounterDirector Specials { get; private set; }
+        public bool TryWeatherAt(Vector3 point, float hour, out LoveNPeace.Weather.WeatherGridSample sample)
+        { sample = default; return fishWater != null && fishWater.TryWeather(point, Season, hour, out sample); }
+        public bool IsWaterPath(Vector3 from, Vector3 to, float radius) => area.IsSeaPath(from, to, radius);
         public float AbsoluteHour => 6 + Elapsed / secondsPerDay * 24;
         public Vector2 Geographic(Vector3 point) => fishWater.Geographic(point);
         public float TemperatureAt(Vector3 point, out bool observed) => fishWater.Temperature(point, Season, AbsoluteHour, out observed);
@@ -94,7 +98,8 @@ namespace KoreanCoast
         public float NetRemaining => Mathf.Max(0, netUntil - Time.time);
         public bool NetActive => netRing != null;
         public bool CanChase => !MenuOpen && !Finished && !InSafePort && Time.time - departureTime >= (Season == VoyageSeason.Summer ? 60 : 30);
-        public bool CanSpawn => !MenuOpen && !Finished && !InSafePort && !ExternalDanger && (Season != VoyageSeason.Summer || Time.time - departureTime >= 60);
+        public bool CanSpawn => !MenuOpen && !Finished && !InSafePort && !ExternalDanger &&
+            (Specials == null || !Specials.CrisisActive) && (Season != VoyageSeason.Summer || Time.time - departureTime >= 60);
 
         public void Initialize(KoreaVoyage controller, KoreanCoastBoatPlayer boat, KoreaSailingArea sailing)
         {
@@ -105,12 +110,16 @@ namespace KoreanCoast
             fishMaterial.color = new Color(.2f, .85f, .72f);
             ringMaterial = new Material(UnityEngine.Resources.Load<Shader>("KoreanCoast/NetOverlay"));
             ringMaterial.color = new Color(.95f, .8f, .25f);
+            Specials = GetComponent<SpecialEncounterDirector>();
+            if (Specials == null) Specials = gameObject.AddComponent<SpecialEncounterDirector>();
+            Specials.Initialize(this, player, voyage);
             BeginOperation(0);
         }
 
         public void BeginOperation(int index)
         {
             campaignIndex = Mathf.Clamp(index, 0, 3);
+            if (Specials != null) Specials.ResetOperation();
             Cargo = Delivered = 0; Nets = MaximumNets; Elapsed = 0; Completed = Failed = false;
             System.Array.Clear(cargoBySpecies, 0, cargoBySpecies.Length);
             LastDelivery = LastIncome = 0; firstDeparture = true;
@@ -140,6 +149,8 @@ namespace KoreanCoast
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.E)) TryDock();
 #endif
+            if (NetActive && Specials != null && Specials.TearsNet(netPosition, deployedNetRadius))
+            { Destroy(netRing.gameObject); netRing = null; Notify("특별종이 그물을 찢었습니다 · 그물 소모"); }
             if (NetActive && Time.time >= netUntil) RecoverNet();
             if (Time.time >= nextSchools) { nextSchools = Time.time + 4; SpawnSchools(); }
         }
@@ -270,12 +281,16 @@ namespace KoreanCoast
 
         private void RecoverNet()
         {
+            if (!NetActive) return;
+            if (Specials != null && Specials.TearsNet(netPosition, deployedNetRadius))
+            { Destroy(netRing.gameObject); netRing = null; Notify("특별종이 그물을 찢었습니다 · 그물 소모"); return; }
             int caught = 0;
             foreach (var school in schools)
                 if (school != null && Vector3.Distance(school.transform.position, netPosition) <= deployedNetRadius)
                     caught += school.Take(AddCargo(school.Species, school.Count));
             Destroy(netRing.gameObject); netRing = null;
-            Notify("어망 회수 · " + caught + "마리 적재" + (Cargo >= Capacity ? " · 만선, 귀항하세요" : ""));
+            string special = Specials != null ? Specials.Capture(netPosition, deployedNetRadius) : "";
+            Notify("어망 회수 · " + caught + "마리 적재" + special + (Cargo >= Capacity ? " · 만선, 귀항하세요" : ""), 5);
         }
 
         private void SpawnSchools()
@@ -284,7 +299,7 @@ namespace KoreanCoast
             for (int i = schools.Count - 1; i >= 0; i--)
                 if (Vector3.Distance(schools[i].transform.position, player.transform.position) > 150)
                 { Destroy(schools[i].gameObject); schools.RemoveAt(i); }
-            for (int attempt = 0; schools.Count < 14 && attempt < 160; attempt++)
+            for (int attempt = 0; schools.Count + (Specials != null ? Specials.ActiveCount : 0) < 14 && attempt < 160; attempt++)
             {
                 Vector2 offset = Random.insideUnitCircle * 65;
                 if (offset.magnitude < 18) continue;
@@ -292,8 +307,13 @@ namespace KoreanCoast
                 if (!IsPlayableWater(point, 7) || IsPortSafe(point)) continue;
                 bool crowded = schools.Exists(s => Vector3.Distance(s.transform.position, point) < 13);
                 if (crowded) continue;
+                if (Specials != null && Specials.Active != null && Vector3.Distance(Specials.Active.transform.position, point) < 13) continue;
+                float tierRoll = Random.value;
+                if (Specials != null && Specials.TryRoll(point, tierRoll, Random.value)) continue;
+                // A blocked 3rd grade is redistributed at 55:44, as specified in the GDD.
+                float ordinaryRoll = SpecialEncounterDirector.IsSpecialRoll(tierRoll) ? Random.value : tierRoll / .99f;
                 float temperature = TemperatureAt(point, out _);
-                if (!FishSpawnRules.TryChoose(temperature, HourOfDay, Season, Geographic(point), Random.value, Random.value, out var species)) continue;
+                if (!FishSpawnRules.TryChoose(temperature, HourOfDay, Season, Geographic(point), ordinaryRoll, Random.value, out var species)) continue;
                 var node = new GameObject("Fish School - " + FleetRules.FishName(species));
                 node.transform.SetParent(transform, false); node.transform.position = point;
                 var school = node.AddComponent<FishingSchool>(); school.Initialize(Random.Range(6, 11), fishMaterial, area, player, this, species);
@@ -378,6 +398,8 @@ namespace KoreanCoast
         {
             if (camera == null) return;
             foreach (var school in schools) if (school != null) DrawLabel(camera, school.transform.position, FleetRules.FishName(school.Species) + " " + school.Count);
+            if (Specials != null && Specials.Active != null) DrawLabel(camera, Specials.Active.transform.position,
+                SpecialEncounterDirector.Name(Specials.Active.Species) + (Specials.Active.Hostile ? " · " + Specials.Active.Health.ToString("0") : " · 특별종"));
             for (int i = 0; i < ports.Count; i++) DrawLabel(camera, ports[i], portNames[i] + " [E]");
             if (NetActive) DrawLabel(camera, netPosition, "회수 " + NetRemaining.ToString("0.0") + "초");
         }
