@@ -50,6 +50,13 @@ namespace KoreanCoast
         public float AbsoluteHour => 6 + Elapsed / secondsPerDay * 24;
         public Vector2 Geographic(Vector3 point) => fishWater.Geographic(point);
         public float TemperatureAt(Vector3 point, out bool observed) => fishWater.Temperature(point, Season, AbsoluteHour, out observed);
+        public bool TryHumidityAt(Vector3 point, out float humidity)
+        {
+            humidity=0;
+            if(fishWater==null || !fishWater.TryWeather(point,Season,AbsoluteHour,out var sample))return false;
+            humidity=sample.Humidity;
+            return !float.IsNaN(humidity)&&humidity>=0&&humidity<=100;
+        }
         public Vector3 PortPosition(int index) => ports[Mathf.Clamp(index, 0, ports.Count - 1)];
         private float deployedNetRadius;
         public float Elapsed { get; private set; }

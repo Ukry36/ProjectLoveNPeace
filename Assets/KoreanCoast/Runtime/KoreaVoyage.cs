@@ -10,6 +10,8 @@ namespace KoreanCoast
     {
         [SerializeField] private VoyageSeason season;
         [SerializeField] private bool raining;
+        [SerializeField] private bool automaticRain = true;
+        [SerializeField, Range(0, 100)] private float rainHumidityThreshold = 80;
         [SerializeField] private Renderer[] landRenderers;
         [SerializeField] private Texture2D[] seasonPalettes;
         [SerializeField] private KoreanCoastBoatPlayer player;
@@ -33,6 +35,8 @@ namespace KoreanCoast
         public bool IsGameOver => player != null && player.IsSunk;
         public VoyageSeason Season => season;
         public bool IsRaining => raining;
+        public bool AutomaticRain => automaticRain;
+        public float? CurrentHumidity { get; private set; }
         private Color originalAmbient;
         private float originalAmbientIntensity;
 
@@ -65,15 +69,29 @@ namespace KoreanCoast
             player.Operation = operation;
             operation.Initialize(this, player, sailingArea);
             originalAmbient = RenderSettings.ambientLight; originalAmbientIntensity = RenderSettings.ambientIntensity;
+            UpdateAutomaticRain();
         }
         private void OnValidate() { appliedSeason = (VoyageSeason)(-1); }
         public void SetSeason(VoyageSeason next) { season = next; ApplyEnvironment(); }
-        public void SetRain(bool enabled) { raining = enabled; ApplyEnvironment(); }
+        public void SetRain(bool enabled) { automaticRain = false; ApplyRain(enabled); }
+        public void SetAutomaticRain(bool enabled) { automaticRain = enabled; if(enabled) UpdateAutomaticRain(); }
+        private void ApplyRain(bool enabled) { if(raining==enabled)return; raining=enabled;ApplyEnvironment(); }
+        private void UpdateAutomaticRain()
+        {
+            if(operation==null || player==null)return;
+            ApplyHumidity(operation.TryHumidityAt(player.transform.position,out float humidity)?humidity:(float?)null);
+        }
+        public void ApplyHumidity(float? humidity)
+        {
+            CurrentHumidity=humidity.HasValue&&!float.IsNaN(humidity.Value)&&humidity.Value>=0&&humidity.Value<=100?humidity:null;
+            if(automaticRain&&CurrentHumidity.HasValue)ApplyRain(CurrentHumidity.Value>=rainHumidityThreshold);
+        }
 
         private void Update()
         {
             if (season != appliedSeason || raining != appliedRain) ApplyEnvironment();
             if (!Application.isPlaying || player == null) return;
+            UpdateAutomaticRain();
             ApplyDayNight();
             if (player.Health < previousHealth) hitTime = Time.unscaledTime;
             previousHealth = player.Health;

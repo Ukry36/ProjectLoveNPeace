@@ -180,7 +180,11 @@ namespace KoreanCoast
             GUI.Label(new Rect(28, 147, 336, 24), fleet != null ? fleet.Status + " · " + fleet.ActiveCount + "척" : "항해 중", normal);
             GUI.Label(new Rect(28, 178, 336, 24), "추격 위험 " + FleetRules.ChasePercent(FleetRules.CargoBracket(operation.Cargo, operation.Capacity)) + "% · 오늘 출현 " + FleetRules.SpawnPercent(operation.Season, operation.Day) + "%", small);
             GUI.Label(new Rect(28, 209, 336, 24), operation.NearestPortName + " " + Mathf.RoundToInt(operation.NearestPortDistance) + "m" + (operation.InSafePort ? " · 안전 구역 [E]" : ""), small);
-            bool rain = GUI.Toggle(new Rect(28, 240, 180, 22), voyage.IsRaining, "비 내리기"); if (rain != voyage.IsRaining) voyage.SetRain(rain);
+            bool automaticRain = GUI.Toggle(new Rect(28, 240, 130, 22), voyage.AutomaticRain, "습도 자동 비");
+            if(automaticRain!=voyage.AutomaticRain)voyage.SetAutomaticRain(automaticRain);
+            if(voyage.AutomaticRain)
+                GUI.Label(new Rect(165,240,200,22), "습도 " + (voyage.CurrentHumidity.HasValue?voyage.CurrentHumidity.Value.ToString("0")+"%":"자료 없음") + (voyage.IsRaining?" · 비":" · 맑음"), small);
+            else {bool rain=GUI.Toggle(new Rect(170,240,180,22),voyage.IsRaining,"비 내리기");if(rain!=voyage.IsRaining)voyage.SetRain(rain);}
             float waterTemperature = operation.TemperatureAt(player.transform.position, out bool observed);
             float suitability = FishSpawnRules.TemperatureWeight((FishKind)(int)operation.Season, waterTemperature);
             GUI.Label(new Rect(28, 267, 336, 24), "수온 " + waterTemperature.ToString("0.0") + "°C · " + (observed ? "관측" : "기획 예시") + " · 목표 적합 " + Mathf.RoundToInt(suitability * 100) + "%", small);
