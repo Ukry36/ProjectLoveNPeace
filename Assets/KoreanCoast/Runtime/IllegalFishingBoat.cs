@@ -41,6 +41,7 @@ namespace KoreanCoast
 
         public void Initialize(KoreaSailingArea sailingArea, KoreanCoastBoatPlayer target)
         {
+            MarineVisualCatalog.ReplaceHull(transform, "boat_enemy");
             area = sailingArea;
             player = target;
             center = destination = transform.position;
@@ -56,6 +57,8 @@ namespace KoreanCoast
 
         public void JoinFleet(IllegalFishingBoatSpawner owner, FishingOperation mission, bool mother)
         {
+            MarineVisualCatalog.ReplaceHull(transform, mother ? "boat_enemy_lv3" :
+                mission.Season == VoyageSeason.Summer ? "boat_enemy" : "boat_enemy_lv2");
             fleet = owner; operation = mission; motherShip = mother;
             maximumHealth *= FleetRules.HealthMultiplier(mission.Season); Health = maximumHealth;
             patrolSpeed *= FleetRules.SpeedMultiplier(mission.Season);

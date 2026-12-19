@@ -17,6 +17,26 @@ namespace KoreanCoast
         public Bounds SailingBounds => sailingBounds;
         public float NorthernDangerZ => northernDangerZ;
         public bool IsDangerous(Vector3 position) => position.z >= northernDangerZ;
+        public float LandHeightAt(Vector3 position)
+        {
+            float height = 0;
+            if (landMeshes == null) return height;
+            foreach (var filter in landMeshes)
+            {
+                if (filter == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable) continue;
+                var mesh = filter.sharedMesh; var vertices = mesh.vertices; var indices = mesh.triangles;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    Vector3 a = filter.transform.TransformPoint(vertices[indices[i]]), b = filter.transform.TransformPoint(vertices[indices[i + 1]]), c = filter.transform.TransformPoint(vertices[indices[i + 2]]);
+                    Vector2 pa = Project(a), pb = Project(b), pc = Project(c), p = Project(position);
+                    float cross = Cross(pb - pa, pc - pa);
+                    if (Mathf.Abs(cross) < .00001f) continue;
+                    float u = Cross(p - pa, pc - pa) / cross, v = Cross(pb - pa, p - pa) / cross;
+                    if (u >= 0 && v >= 0 && u + v <= 1) height = Mathf.Max(height, a.y + u * (b.y - a.y) + v * (c.y - a.y));
+                }
+            }
+            return height;
+        }
 
         public void Initialize(MeshFilter[] meshes, Bounds bounds, float dangerZ)
         {

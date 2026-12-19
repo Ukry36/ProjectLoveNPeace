@@ -23,7 +23,8 @@ namespace KoreanCoast
         public Vector3 AimPosition { get; private set; }
         public bool AimIsValid { get; private set; }
         public float Charge => Mathf.Clamp01(chargeSeconds / netChargeDuration);
-        public float ChargedRange => Mathf.Lerp(6, player != null && player.Operation != null ? player.Operation.NetRange : 28, Charge);
+        public float ChargedRange => player != null && player.Operation != null ? player.Operation.NetRange : 28;
+        public float PreviewRadius => Mathf.Lerp(2.5f, player != null && player.Operation != null ? player.Operation.NetRadius : 9, Charge);
         public float Damage => damage * (equipment != null ? equipment.HarpoonDamageMultiplier : 1);
 
         public void Initialize(GameObject prefab, KoreaSailingArea area, Camera camera)
@@ -54,7 +55,7 @@ namespace KoreanCoast
             if (blockedUntilRelease) { if (!leftHeld && !rightHeld) blockedUntilRelease = false; return; }
             bool overUI = VoyageInterface.BlocksPointer(new Vector2(pointer.x, Screen.height - pointer.y));
             if (IsAiming && (cancel || overUI)) { CancelNetAim(); blockedUntilRelease = true; return; }
-            if (overUI) return;
+            if (overUI) { HidePreview(); return; }
             var plane = new Plane(Vector3.up, transform.position);
             var ray = aimCamera.ScreenPointToRay(pointer);
             if (!plane.Raycast(ray, out float distance)) { CancelNetAim(); return; }
@@ -67,6 +68,7 @@ namespace KoreanCoast
                 else if (!leftHeld) CancelNetAim();
                 return;
             }
+            PreviewNet(point);
             if (rightHeld) FireTowards(point);
 #endif
         }
@@ -82,33 +84,46 @@ namespace KoreanCoast
         {
             if (!IsAiming) return;
             chargeSeconds = Mathf.Min(netChargeDuration, chargeSeconds + Mathf.Max(0, deltaTime));
-            Vector3 direction = pointerPoint - transform.position; direction.y = 0;
-            AimPosition = transform.position + direction.normalized * ChargedRange; AimPosition = new Vector3(AimPosition.x, 0, AimPosition.z);
-            AimIsValid = direction.sqrMagnitude > .01f && player.Operation.CanThrowNetAt(AimPosition);
+            ShowPreview(pointerPoint);
+        }
+        public void PreviewNet(Vector3 point)
+        {
+            if (player.Operation == null || player.Operation.NetActive || player.Operation.Nets <= 0 || player.Operation.MenuOpen)
+            { HidePreview(); return; }
+            chargeSeconds = 0; ShowPreview(point);
+        }
+        private void ShowPreview(Vector3 pointerPoint)
+        {
+            AimPosition = new Vector3(pointerPoint.x, 0, pointerPoint.z);
+            AimIsValid = player.Operation.CanThrowNetAt(AimPosition, PreviewRadius);
             EnsurePreview();
             previewMaterial.color = AimIsValid ? new Color(1, .74f, .2f) : new Color(1, .2f, .18f);
             previewRing.gameObject.SetActive(true); previewPath.gameObject.SetActive(true);
             previewRing.transform.position = AimPosition + Vector3.up * .5f;
-            previewRing.transform.localScale = Vector3.one * player.Operation.NetRadius;
+            previewRing.transform.localScale = Vector3.one * PreviewRadius;
             previewPath.SetPosition(0, transform.position + Vector3.up * .5f);
             previewPath.SetPosition(1, AimPosition + Vector3.up * .5f);
         }
         public bool ReleaseNet()
         {
-            bool thrown = IsAiming && AimIsValid && player.Operation.TryThrowNet(AimPosition);
+            bool thrown = IsAiming && AimIsValid && player.Operation.TryThrowNet(AimPosition, PreviewRadius);
             CancelNetAim(); return thrown;
         }
         public void CancelNetAim()
         {
             IsAiming = AimIsValid = false; chargeSeconds = 0;
+            HidePreview();
+        }
+        private void HidePreview()
+        {
             if (previewRing != null) previewRing.gameObject.SetActive(false);
             if (previewPath != null) previewPath.gameObject.SetActive(false);
         }
         private void EnsurePreview()
         {
             if (previewMaterial != null) return;
-            previewMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            previewRing = FishingOperation.CreateRing("Net Landing Preview", Vector3.zero, 1, previewMaterial, .16f);
+            previewMaterial = new Material(Resources.Load<Shader>("KoreanCoast/NetOverlay"));
+            previewRing = FishingOperation.CreateNet("Net Landing Preview", Vector3.zero, 1, previewMaterial);
             previewPath = new GameObject("Net Throw Direction").AddComponent<LineRenderer>();
             previewPath.positionCount = 2; previewPath.widthMultiplier = .12f; previewPath.sharedMaterial = previewMaterial;
         }

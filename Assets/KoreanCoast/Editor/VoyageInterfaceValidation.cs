@@ -35,6 +35,13 @@ namespace KoreanCoast.Editor
                 typeof(FishingOperation).GetProperty("NetUpgradeLevel").SetValue(op, 0, null);
                 Field(player, "<Salvage>k__BackingField", 0);
                 op.BeginOperation(0);
+                typeof(FishingOperation).GetProperty("Elapsed").SetValue(op, 30f, null);
+                Require(!op.IsNight && op.ClockLabel == "12:00", "Day clock incorrect");
+                typeof(FishingOperation).GetProperty("Elapsed").SetValue(op, 60f, null);
+                Require(op.IsNight && op.ClockLabel == "18:00", "Night should begin after 60 seconds");
+                typeof(FishingOperation).GetProperty("Elapsed").SetValue(op, 120f, null);
+                Require(!op.IsNight && op.ClockLabel == "06:00", "Day should return after 120 seconds");
+                typeof(FishingOperation).GetProperty("Elapsed").SetValue(op, 0f, null);
                 float elapsed = op.Elapsed; Update(op);
                 Require(op.Screen == VoyageScreen.Mission && Time.timeScale == 0 && player.OperationStopped && op.Elapsed == elapsed, "Mission pause failed");
                 Require(!weapon.FireTowards(start + Vector3.right * 10) && !weapon.BeginNetAim() && !fleet.RollSpawn(), "Mission input leaked into gameplay");
@@ -51,30 +58,35 @@ namespace KoreanCoast.Editor
                     }
                 Require(found, "No safe net fixture"); player.transform.position = open;
                 int nets = op.Nets;
+                weapon.PreviewNet(open + Vector3.right * 12);
+                Require(!weapon.IsAiming && weapon.AimIsValid && weapon.AimPosition == open + Vector3.right * 12 && op.Nets == nets, "Idle cursor preview failed");
                 Require(weapon.BeginNetAim(), "Net charge did not start");
-                weapon.UpdateNetAim(open + Vector3.right * 100, 0);
-                float shortRange = weapon.ChargedRange;
-                Require(weapon.IsAiming && op.Nets == nets && weapon.AimIsValid && shortRange == 6, "Initial preview or early supply consumption");
+                weapon.UpdateNetAim(open + Vector3.right * 12, 0);
+                float shortRange = weapon.PreviewRadius;
+                Require(weapon.IsAiming && op.Nets == nets && weapon.AimIsValid && shortRange == 2.5f, "Initial preview or early supply consumption");
                 Require(!weapon.FireTowards(open + Vector3.right * 20), "Harpoon fired while net charging");
-                weapon.UpdateNetAim(open + Vector3.right * 100, .625f);
-                Require(weapon.ChargedRange > shortRange && weapon.ChargedRange < op.NetRange, "Hold did not increase range");
-                weapon.UpdateNetAim(open + Vector3.right * 100, 20);
-                Require(Mathf.Abs(weapon.ChargedRange - op.NetRange) < .01f && Mathf.Abs(Vector3.Distance(open, weapon.AimPosition) - op.NetRange) < .01f, "Net maximum range clamp failed");
+                weapon.UpdateNetAim(open + Vector3.right * 12, .625f);
+                Require(weapon.PreviewRadius > shortRange && weapon.PreviewRadius < op.NetRadius, "Hold did not increase radius");
+                weapon.UpdateNetAim(open + Vector3.right * 12, 20);
+                Require(Mathf.Abs(weapon.PreviewRadius - op.NetRadius) < .01f && Mathf.Abs(Vector3.Distance(open, weapon.AimPosition) - 12) < .01f, "Net maximum range clamp failed");
                 weapon.CancelNetAim(); Require(!weapon.IsAiming && op.Nets == nets, "Cancel consumed a net");
-                weapon.BeginNetAim(); weapon.UpdateNetAim(open, .4f);
+                weapon.BeginNetAim(); weapon.UpdateNetAim(open + Vector3.right * 1000, .4f);
                 Require(!weapon.AimIsValid && !weapon.ReleaseNet() && op.Nets == nets, "Invalid release consumed a net");
-                weapon.BeginNetAim(); weapon.UpdateNetAim(open + Vector3.right * 100, .625f);
+                weapon.BeginNetAim(); weapon.UpdateNetAim(open + Vector3.right * 12, .625f);
                 Require(weapon.ReleaseNet() && !weapon.IsAiming && op.Nets == nets - 1 && op.NetActive, "Release did not throw exactly one net");
                 Require(!weapon.BeginNetAim(), "Multiple active nets allowed");
                 Require(weapon.FireTowards(open + Vector3.right * 20), "Harpoon cannot fire independently of deployed net");
                 foreach (var shot in UnityEngine.Object.FindObjectsByType<BoatHarpoonProjectile>()) UnityEngine.Object.DestroyImmediate(shot.gameObject);
 
                 Field(op, "netUntil", Time.time - 1); Update(op);
-                op.AddCargo(10); Field(player, "health", 40f);
+                op.StealCargo(op.Cargo); op.AddCargo(10); op.AddCargo(VoyageSeason.Spring, 3); Field(player, "health", 40f);
                 player.transform.position = op.NearestPort;
                 int load = op.Cargo;
                 Require(op.TryDock() && op.Screen == VoyageScreen.Harbor && Time.timeScale == 0 && player.OperationStopped, "Harbor modal failed");
-                Require(op.LastDelivery == load && op.Resources == load && op.Cargo == 0 && op.Nets == op.MaximumNets && player.Health == 65, "Dock settlement or service failed");
+                Require(op.LastDelivery == 0 && op.Resources == 0 && op.Cargo == load && op.Nets == op.MaximumNets && player.Health == 65, "Dock should retain inventory until explicit settlement");
+                Require(op.DeliverCatch() == 10 && op.Resources == 0 && op.Delivered == 10, "Goal delivery should not sell reserved fish");
+                int income = 3 * op.UnitPrice(VoyageSeason.Spring);
+                Require(op.SellCatch(VoyageSeason.Spring) == income && op.Resources == income && op.Cargo == 0 && op.SellCatch(VoyageSeason.Spring) == 0, "Explicit species sale or duplicate sale failed");
                 elapsed = op.Elapsed; Update(op); Require(op.Elapsed == elapsed, "Harbor clock kept running");
                 Require(!op.BuyRepair(), "Insufficient funds repair succeeded");
                 player.AddSalvage(300);
@@ -96,7 +108,7 @@ namespace KoreanCoast.Editor
                 player.transform.position = start; op.BeginOperation(0); gear.Equip(BoatGear.Engine);
                 EditorApplication.isPaused = paused;
             }
-            const string result = "PASS mission and harbor pause/input blocking, selected port departure\nPASS charged net short/medium/max range, preview, cancel/invalid release, single deployment, independent harpoon\nPASS dock settlement, supply, resources, one-time free repair, paid repair, gear/net upgrades, no duplicate same-visit income";
+            const string result = "PASS mission and harbor pause/input blocking, selected port departure\nPASS cursor-follow net small/medium/max size, preview, cancel/invalid release, single deployment, independent harpoon\nPASS dock settlement, supply, resources, one-time free repair, paid repair, gear/net upgrades, no duplicate same-visit income";
             Directory.CreateDirectory("Logs"); File.WriteAllText("Logs/VoyageInterfaceValidation.txt", result); Debug.Log(result); return result;
         }
     }

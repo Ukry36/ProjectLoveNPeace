@@ -33,6 +33,8 @@ namespace KoreanCoast
         public bool IsGameOver => player != null && player.IsSunk;
         public VoyageSeason Season => season;
         public bool IsRaining => raining;
+        private Color originalAmbient;
+        private float originalAmbientIntensity;
 
         public void Initialize(Renderer[] land, Texture2D[] palettes, KoreanCoastBoatPlayer boat,
             KoreaSailingArea area, ParticleSystem rainParticles, ParticleSystem impact, Light light, Camera camera)
@@ -56,6 +58,7 @@ namespace KoreanCoast
             if (operation == null) operation = gameObject.AddComponent<FishingOperation>();
             player.Operation = operation;
             operation.Initialize(this, player, sailingArea);
+            originalAmbient = RenderSettings.ambientLight; originalAmbientIntensity = RenderSettings.ambientIntensity;
         }
         private void OnValidate() { appliedSeason = (VoyageSeason)(-1); }
         public void SetSeason(VoyageSeason next) { season = next; ApplyEnvironment(); }
@@ -65,6 +68,7 @@ namespace KoreanCoast
         {
             if (season != appliedSeason || raining != appliedRain) ApplyEnvironment();
             if (!Application.isPlaying || player == null) return;
+            ApplyDayNight();
             if (player.Health < previousHealth) hitTime = Time.unscaledTime;
             previousHealth = player.Health;
             if (!IsGameOver && (operation == null || (!operation.Finished && !operation.MenuOpen)))
@@ -72,6 +76,20 @@ namespace KoreanCoast
                 if (rain != null) rain.transform.position = player.transform.position + Vector3.up * 70;
                 if (sailingArea != null && sailingArea.IsDangerous(player.transform.position)) TriggerNorthernHit();
             }
+        }
+        private void ApplyDayNight()
+        {
+            if (operation == null) return;
+            float hour = operation.HourOfDay;
+            // Smooth dawn/dusk, with one minute of day and one minute of night at 120s/day.
+            float day = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.08f, .08f, Mathf.Sin((hour - 6) / 24 * Mathf.PI * 2)));
+            Color tint = Color.Lerp(new Color(.2f, .28f, .46f), Color.white, day);
+            properties ??= new MaterialPropertyBlock(); properties.SetColor("_DayTint", tint);
+            if (landRenderers != null) foreach (var renderer in landRenderers) if (renderer != null) renderer.SetPropertyBlock(properties);
+            if (sunlight != null) { sunlight.intensity = Mathf.Lerp(.13f, raining ? .75f : 1.25f, day); sunlight.color = Color.Lerp(new Color(.45f, .6f, 1), new Color(1, .94f, .82f), day); }
+            RenderSettings.ambientLight = Color.Lerp(new Color(.08f, .12f, .22f), originalAmbient, day);
+            RenderSettings.ambientIntensity = Mathf.Lerp(.25f, originalAmbientIntensity, day);
+            if (voyageCamera != null) voyageCamera.backgroundColor = Color.Lerp(new Color(.025f, .055f, .12f), raining ? new Color(.12f, .23f, .3f) : new Color(.16f, .4f, .51f), day);
         }
 
         private void ApplyEnvironment()
@@ -83,6 +101,7 @@ namespace KoreanCoast
             {
                 properties ??= new MaterialPropertyBlock();
                 properties.SetTexture("_BaseMap", seasonPalettes[index]);
+                properties.SetColor("_DayTint", Color.white);
                 if (landRenderers != null)
                     foreach (var renderer in landRenderers)
                         if (renderer != null) renderer.SetPropertyBlock(properties);
@@ -129,6 +148,7 @@ namespace KoreanCoast
         }
         private void OnDestroy()
         {
+            if (Application.isPlaying && operation != null) { RenderSettings.ambientLight = originalAmbient; RenderSettings.ambientIntensity = originalAmbientIntensity; }
             if (interfaceView != null) interfaceView.Dispose();
             if (hudFont != null)
             {

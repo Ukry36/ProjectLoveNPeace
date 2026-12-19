@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace KoreanCoast
 {
-    public enum VoyageScreen { Mission, Sailing, Harbor }
+    public enum VoyageScreen { Mission, Sailing, Harbor, Result }
     [DefaultExecutionOrder(-50), DisallowMultipleComponent]
     public sealed class FishingOperation : MonoBehaviour
     {
@@ -45,7 +45,12 @@ namespace KoreanCoast
         public int Resources => player != null ? player.Salvage : 0;
         public int FishCount { get { int count = 0; foreach (var school in schools) if (school != null) count += school.Count; return count; } }
         private Material fishMaterial, ringMaterial;
+        private readonly int[] cargoBySpecies = new int[4];
+        private float deployedNetRadius;
         public float Elapsed { get; private set; }
+        public float HourOfDay => Mathf.Repeat(6 + Elapsed / secondsPerDay * 24, 24);
+        public bool IsNight => HourOfDay < 6 || HourOfDay >= 18;
+        public string ClockLabel => Mathf.FloorToInt(HourOfDay).ToString("00") + ":" + Mathf.FloorToInt(HourOfDay % 1 * 60).ToString("00");
         public int Day => Mathf.Min(7, Mathf.FloorToInt(Elapsed / secondsPerDay) + 1);
         public float Remaining => Mathf.Max(0, secondsPerDay * 7 - Elapsed);
         public int Cargo { get; private set; }
@@ -85,7 +90,7 @@ namespace KoreanCoast
             BuildPorts();
             fishMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             fishMaterial.color = new Color(.2f, .85f, .72f);
-            ringMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            ringMaterial = new Material(UnityEngine.Resources.Load<Shader>("KoreanCoast/NetOverlay"));
             ringMaterial.color = new Color(.95f, .8f, .25f);
             BeginOperation(0);
         }
@@ -94,6 +99,7 @@ namespace KoreanCoast
         {
             campaignIndex = Mathf.Clamp(index, 0, 3);
             Cargo = Delivered = 0; Nets = MaximumNets; Elapsed = 0; Completed = Failed = false;
+            System.Array.Clear(cargoBySpecies, 0, cargoBySpecies.Length);
             LastDelivery = LastIncome = 0; firstDeparture = true;
             departureTime = Time.time; dockedThisVisit = false;
             if (netRing != null) Destroy(netRing.gameObject);
@@ -131,23 +137,53 @@ namespace KoreanCoast
             Screen = VoyageScreen.Harbor; player.SetOperationStopped(true); PauseWorld();
             if (dockedThisVisit) { LastDelivery = LastIncome = 0; Notify("보급 완료 · 항구 안전 반경 밖으로 출항하세요"); return false; }
             if (NetActive) RecoverNet();
-            int load = Cargo; Delivered += load; Cargo = 0; Nets = MaximumNets;
-            LastDelivery = load; LastIncome = load; player.AddSalvage(load);
+            Nets = MaximumNets;
+            LastDelivery = LastIncome = 0;
             player.RepairHull(player.MaximumHealth * .25f); dockedThisVisit = true;
-            Notify(NearestPortName + " 입항 · " + load + "마리 납품 / 어망 보급 / 선체 수리", 5);
-            if (Delivered >= Target) { Completed = true; player.AddSalvage(ContractReward); }
+            Notify(NearestPortName + " 입항 · 위판장에서 납품·판매하세요", 5);
             return true;
         }
+
+        public int CargoOf(VoyageSeason species) => cargoBySpecies[(int)species];
+        public int UnitPrice(VoyageSeason species) => 2 + ((int)species * 3 + NearestPortIndex + Day) % 4;
+        public bool CanTrade => Screen == VoyageScreen.Harbor && !Failed && !player.IsSunk;
+        public int DeliverCatch()
+        {
+            if (!CanTrade) return 0;
+            int count = Mathf.Min(CargoOf(Season), Mathf.Max(0, Target - Delivered));
+            RemoveCargo(Season, count); Delivered += count; LastDelivery += count;
+            if (Delivered >= Target && !Completed) { Completed = true; player.AddSalvage(ContractReward); }
+            return count;
+        }
+        public int SellCatch(VoyageSeason species)
+        {
+            if (!CanTrade) return 0;
+            int reserved = species == Season ? Mathf.Max(0, Target - Delivered) : 0;
+            int count = Mathf.Max(0, CargoOf(species) - reserved);
+            int income = count * UnitPrice(species);
+            RemoveCargo(species, count); player.AddSalvage(income); LastIncome += income;
+            return income;
+        }
+        public bool SettleAllCatch()
+        {
+            if (!CanTrade || Cargo <= 0) return false;
+            DeliverCatch();
+            for (int i = 0; i < 4; i++) SellCatch((VoyageSeason)i);
+            return true;
+        }
+        private void RemoveCargo(VoyageSeason species, int count)
+        { count = Mathf.Clamp(count, 0, CargoOf(species)); cargoBySpecies[(int)species] -= count; Cargo -= count; }
 
         public string PortName(int index) => portNames[Mathf.Clamp(index, 0, ports.Count - 1)];
         public void SelectPort(int index) { if (Screen == VoyageScreen.Mission) SelectedPort = Mathf.Clamp(index, 0, ports.Count - 1); }
         public bool Depart()
         {
+            if (Completed && Screen == VoyageScreen.Harbor) { Screen = VoyageScreen.Result; return true; }
             if (!MenuOpen || Finished) return false;
             if (Screen == VoyageScreen.Mission) player.transform.position = ports[SelectedPort];
             if (firstDeparture) { departureTime = Time.time; firstDeparture = false; }
             Screen = VoyageScreen.Sailing; ResumeWorld(); player.SetOperationStopped(false);
-            SpawnSchools(); Notify("출항 · 좌클릭 홀드로 그물 거리 조절 / 우클릭 작살", 5);
+            SpawnSchools(); Notify("출항 · 좌클릭 홀드로 그물 크기 조절 / 우클릭 작살", 5);
             return true;
         }
         public int RepairCost => Mathf.CeilToInt((player.MaximumHealth - player.Health) * .5f);
@@ -170,36 +206,53 @@ namespace KoreanCoast
         }
         private void ResumeWorld() { if (ownsPause) { Time.timeScale = resumeTimeScale; ownsPause = false; } }
 
-        public int AddCargo(int amount)
-        { int added = Mathf.Clamp(amount, 0, Mathf.Max(0, Capacity - Cargo)); Cargo += added; return added; }
+        public int AddCargo(int amount) => AddCargo(Season, amount);
+        public int AddCargo(VoyageSeason species, int amount)
+        { int added = Mathf.Clamp(amount, 0, Mathf.Max(0, Capacity - Cargo)); cargoBySpecies[(int)species] += added; Cargo += added; return added; }
         public int StealCargo(int maximum)
-        { int stolen = Mathf.Min(Cargo, Mathf.Max(0, maximum)); Cargo -= stolen; Notify("불법어선이 " + stolen + "마리를 약탈하고 퇴각합니다", 5); return stolen; }
+        {
+            int stolen = Mathf.Min(Cargo, Mathf.Max(0, maximum)), remaining = stolen;
+            for (int i = 0; i < 4 && remaining > 0; i++) { int take = Mathf.Min(cargoBySpecies[i], remaining); RemoveCargo((VoyageSeason)i, take); remaining -= take; }
+            Notify("불법어선이 " + stolen + "마리를 약탈하고 퇴각합니다", 5); return stolen;
+        }
         public void Notify(string message, float seconds = 3) { Notice = message; noticeUntil = Time.time + seconds; }
 
-        public bool TryThrowNet(Vector3 point)
+        public bool TryThrowNet(Vector3 point) => TryThrowNet(point, NetRadius);
+        public bool TryThrowNet(Vector3 point, float radius)
         {
             if (Finished || MenuOpen || NetActive || Nets <= 0) return false;
             point.y = 0;
-            if (!CanThrowNetAt(point)) { Notify("붉은 범위에는 그물을 던질 수 없어요"); return false; }
+            radius = Mathf.Clamp(radius, 2.5f, NetRadius);
+            if (!CanThrowNetAt(point, radius)) { Notify("붉은 범위에는 그물을 던질 수 없어요"); return false; }
             Nets--; netPosition = point; netUntil = Time.time + 3;
-            netRing = CreateRing("Fishing Net", point, NetRadius, ringMaterial, .24f);
+            deployedNetRadius = radius;
+            if (MarineVisualCatalog.Find("proj_net") != null)
+            {
+                netRing = CreateRing("Fishing Net", point, radius, ringMaterial, .07f);
+                netRing.enabled = false;
+                var visual = new GameObject("Asset Net Deployment");
+                visual.transform.SetParent(netRing.transform, false);
+                visual.AddComponent<DeployedNetVisual>().Initialize(player.transform.position, point, radius);
+            }
+            else netRing = CreateNet("Fishing Net", point, radius, ringMaterial);
             Notify("어망 전개 · 3초 뒤 회수");
             return true;
         }
-        public bool CanThrowNetAt(Vector3 point)
+        public bool CanThrowNetAt(Vector3 point) => CanThrowNetAt(point, NetRadius);
+        public bool CanThrowNetAt(Vector3 point, float radius)
         {
             point.y = 0;
             return !MenuOpen && !Finished && !NetActive && Nets > 0 &&
                 (point - player.transform.position).sqrMagnitude <= NetRange * NetRange + .01f &&
-                area.IsSeaPath(player.transform.position, point, .2f) && IsPlayableWater(point, NetRadius);
+                radius >= 2.5f && radius <= NetRadius + .01f && area.IsSeaPath(player.transform.position, point, .2f) && IsPlayableWater(point, radius);
         }
 
         private void RecoverNet()
         {
             int caught = 0;
             foreach (var school in schools)
-                if (school != null && Vector3.Distance(school.transform.position, netPosition) <= NetRadius)
-                    caught += school.Take(AddCargo(school.Count));
+                if (school != null && Vector3.Distance(school.transform.position, netPosition) <= deployedNetRadius)
+                    caught += school.Take(AddCargo(school.Species, school.Count));
             Destroy(netRing.gameObject); netRing = null;
             Notify("어망 회수 · " + caught + "마리 적재" + (Cargo >= Capacity ? " · 만선, 귀항하세요" : ""));
         }
@@ -218,9 +271,10 @@ namespace KoreanCoast
                 if (!IsPlayableWater(point, 7) || IsPortSafe(point)) continue;
                 bool crowded = schools.Exists(s => Vector3.Distance(s.transform.position, point) < 13);
                 if (crowded) continue;
-                var node = new GameObject("Fish School - " + FleetRules.FishName(Season));
+                VoyageSeason species = Random.value < .7f ? Season : (VoyageSeason)(((int)Season + Random.Range(1, 4)) % 4);
+                var node = new GameObject("Fish School - " + FleetRules.FishName(species));
                 node.transform.SetParent(transform, false); node.transform.position = point;
-                var school = node.AddComponent<FishingSchool>(); school.Initialize(Random.Range(6, 11), fishMaterial, area, player, this);
+                var school = node.AddComponent<FishingSchool>(); school.Initialize(Random.Range(6, 11), fishMaterial, area, player, this, species);
                 schools.Add(school);
             }
         }
@@ -241,22 +295,27 @@ namespace KoreanCoast
                 {"KRPUS", "부산항"}, {"KRKPO", "포항항"}, {"KRSHO", "속초항"}, {"WPI_60350", "제주항"} };
             foreach (var node in GetComponentsInChildren<Transform>())
             {
-                if (node.parent == null || !node.parent.name.StartsWith("Port ") || !labels.ContainsKey(node.name) || area.IsDangerous(node.position)) continue;
+                if (node.parent == null || !node.parent.name.StartsWith("Port ") || !labels.ContainsKey(node.name)) continue;
                 Vector3 point;
-                if (TryFindWater(node.position, out point)) AddPort(labels[node.name], point);
+                bool dangerous = area.IsDangerous(node.position);
+                if (TryFindWater(node.position, out point, dangerous))
+                {
+                    var dock = HarborPlacement.Place(labels[node.name], node.position, point, area, transform);
+                    if (!dangerous) AddPort(labels[node.name], dock);
+                }
             }
             if (ports.Count == 0 || ports.TrueForAll(p => Vector3.Distance(p, player.transform.position) > 60))
                 AddPort("출항항", player.transform.position);
         }
 
-        private bool TryFindWater(Vector3 origin, out Vector3 result)
+        private bool TryFindWater(Vector3 origin, out Vector3 result, bool allowDanger = false)
         {
             origin.y = 0;
             for (float radius = 0; radius <= 70; radius += 5)
                 for (int i = 0; i < 32; i++)
                 {
                     Vector3 p = origin + new Vector3(Mathf.Cos(i * Mathf.PI / 16), 0, Mathf.Sin(i * Mathf.PI / 16)) * radius;
-                    if (IsPlayableWater(p, 8)) { result = p; return true; }
+                    if (allowDanger ? area.SailingBounds.Contains(p) && area.IsSeaPath(p, p, 8) : IsPlayableWater(p, 8)) { result = p; return true; }
                 }
             result = origin; return false;
         }
@@ -277,11 +336,26 @@ namespace KoreanCoast
             for (int i = 0; i < 64; i++) line.SetPosition(i, new Vector3(Mathf.Cos(i * Mathf.PI / 32), 0, Mathf.Sin(i * Mathf.PI / 32)) * radius);
             return line;
         }
+        public static LineRenderer CreateNet(string label, Vector3 point, float radius, Material material)
+        {
+            var outline = CreateRing(label, point, 1, material, .1f);
+            for (int axis = 0; axis < 2; axis++)
+                for (int i = -4; i <= 4; i++)
+                {
+                    float offset = i / 5f, length = Mathf.Sqrt(1 - offset * offset);
+                    var rope = new GameObject("Net Rope").AddComponent<LineRenderer>();
+                    rope.transform.SetParent(outline.transform, false); rope.useWorldSpace = false;
+                    rope.sharedMaterial = material; rope.widthMultiplier = .055f; rope.positionCount = 2;
+                    rope.SetPosition(0, axis == 0 ? new Vector3(offset, .01f, -length) : new Vector3(-length, .01f, offset));
+                    rope.SetPosition(1, axis == 0 ? new Vector3(offset, .01f, length) : new Vector3(length, .01f, offset));
+                }
+            outline.transform.localScale = Vector3.one * radius; return outline;
+        }
 
         public void DrawWorldLabels(Camera camera)
         {
             if (camera == null) return;
-            foreach (var school in schools) if (school != null) DrawLabel(camera, school.transform.position, "어군 " + school.Count);
+            foreach (var school in schools) if (school != null) DrawLabel(camera, school.transform.position, FleetRules.FishName(school.Species) + " " + school.Count);
             for (int i = 0; i < ports.Count; i++) DrawLabel(camera, ports[i], portNames[i] + " [E]");
             if (NetActive) DrawLabel(camera, netPosition, "회수 " + NetRemaining.ToString("0.0") + "초");
         }

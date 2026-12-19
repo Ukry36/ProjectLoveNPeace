@@ -70,16 +70,17 @@ namespace KoreanCoast.Editor
                 gear.Equip(BoatGear.Hold); op.AddCargo(100);
                 Require(op.Cargo == 36, "Hold overflow"); gear.Equip(BoatGear.Engine);
                 Require(gear.Equipped == BoatGear.Hold && op.Cargo == 36, "Gear swap lost cargo");
+                op.StealCargo(op.Cargo); op.AddCargo(36);
                 results.Add("PASS net range, supply, exclusive deployment, recovery, cargo capacity and safe gear swap");
 
                 Field(player, "health", 50f);
                 player.transform.position = op.NearestPort;
-                Require(op.TryDock() && op.Delivered == 36 && op.Cargo == 0 && op.Nets == 4, "Dock unload/resupply failed");
+                Require(op.TryDock() && op.SettleAllCatch() && op.Delivered == 36 && op.Cargo == 0 && op.Nets == 4, "Dock unload/resupply failed");
                 Require(player.Health == 75 && !op.TryDock() && player.Health == 75, "Repeat harbor visit should not repair again");
                 gear.Equip(BoatGear.Engine);
                 op.Depart(); player.transform.position = open; Update(op); op.AddCargo(19);
                 player.transform.position = op.NearestPort;
-                Require(op.TryDock() && op.Completed && op.Delivered == 55 && player.OperationStopped, "Delivery win failed");
+                Require(op.TryDock() && op.SettleAllCatch() && op.Completed && op.Delivered == 55 && player.OperationStopped, "Delivery win failed");
                 Require(op.NextOperation() && op.Season == VoyageSeason.Autumn && !op.Finished && op.Cargo == 0, "Autumn progression failed");
                 results.Add("PASS port delivery/resupply, one repair per visit, victory, summer-to-autumn progression");
 
@@ -88,7 +89,7 @@ namespace KoreanCoast.Editor
                 op.AddCargo(24);
                 Require(fleet.RollSpawn() && fleet.ActiveCount == 1, "Summer fleet composition failed");
                 Require(!fleet.RollSpawn(), "Overlapping fleets spawned");
-                Property(op, "Cargo", 0); Field(fleet, "highestRolledBracket", 0); Update(fleet);
+                op.StealCargo(op.Cargo); Field(fleet, "highestRolledBracket", 0); Update(fleet);
                 Require(!fleet.Warning && !fleet.Engaged, "Same cargo bracket rerolled");
                 op.AddCargo(8); Update(fleet);
                 Require(fleet.Warning, "Higher cargo bracket should permit a new warning/roll");

@@ -13,6 +13,7 @@ namespace KoreanCoast
         public void Launch(KoreaSailingArea sailingArea, KoreanCoastBoatPlayer target, Vector3 heading,
             float hitDamage, bool enemyTargets, float travelSpeed, float range)
         {
+            MarineVisualCatalog.ReplaceHull(transform, "proj_harpoon");
             area = sailingArea; player = target; direction = heading.normalized;
             damage = hitDamage; targetsEnemies = enemyTargets; speed = travelSpeed; remaining = range; launched = true;
             transform.rotation = Quaternion.LookRotation(direction) * Quaternion.Euler(0, -90, 0);

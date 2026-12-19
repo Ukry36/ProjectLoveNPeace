@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 036f9c44d8839c84fa790b5d9ee13bdd, type: 3}
+  m_Name: MarineVisualCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::KoreanCoast.MarineVisualCatalog
+  entries:
+  - id: boat_lv1_light
+    prefab: {fileID: 3896546703052863966, guid: c8d9cbaf7c277714197d8925907c5cad, type: 3}
+  - id: boat_lv2
+    prefab: {fileID: 2187081710346434181, guid: f28d52e2ee9c5c443ba8648d95bbdbae, type: 3}
+  - id: boat_lv3
+    prefab: {fileID: 4622700625976909350, guid: a3fe0020bef69ad4e8f2ed35f7d53759, type: 3}
+  - id: boat_enemy
+    prefab: {fileID: 7631214153302584753, guid: f325a028b65192d4185315d57a21e0b7, type: 3}
+  - id: boat_enemy_lv2
+    prefab: {fileID: 2101813901885764477, guid: d04a5f6d415b89145a7b5dd55ea2fda8, type: 3}
+  - id: boat_enemy_lv3
+    prefab: {fileID: 4790270605724435817, guid: 39bc0259a904f0a45865bf81b5ed74c4, type: 3}
+  - id: fish_squid
+    prefab: {fileID: 7925394927935224055, guid: 65cba3ec7cfa88a4c8550a7a06ca01ef, type: 3}
+  - id: fish_tuna
+    prefab: {fileID: 7719994786704475524, guid: 8fb970b49f534df489ebd08425ed26b6, type: 3}
+  - id: fish_mackerel
+    prefab: {fileID: 5353631627470241745, guid: 58ee6ea6aa7366849ae00e5a906d57c3, type: 3}
+  - id: fish_anchovy
+    prefab: {fileID: 1469011520340815818, guid: 81e8dd820b44e7742bc6cff22948cfe4, type: 3}
+  - id: fish_octopus
+    prefab: {fileID: 2830687043561700767, guid: 2727ffe39062008478150fd711ad94c6, type: 3}
+  - id: fish_crab
+    prefab: {fileID: 7823116945036465671, guid: 1339ff1de23c8154d91210f3603fe971, type: 3}
+  - id: fish_shrimp
+    prefab: {fileID: 2557161391210305069, guid: ef34fb9854464e947b26e0d0638eb2cf, type: 3}
+  - id: fish_turtle
+    prefab: {fileID: 7532575068323974675, guid: 5f0d300505f57d34888647cb2cdeb844, type: 3}
+  - id: fish_shark
+    prefab: {fileID: 3044168878808828410, guid: 22305d7d8418cc9498f3d55281e4a05b, type: 3}
+  - id: fish_sunfish
+    prefab: {fileID: 6493281048378638224, guid: 26beca6be2d9eb84ebadd5af84e68223, type: 3}
+  - id: proj_harpoon
+    prefab: {fileID: 3546909251376828299, guid: 70b4aa18bb529fd48858219994da7e41, type: 3}
+  - id: proj_net_ball
+    prefab: {fileID: 4081831211825373636, guid: 827a3af3edf2cd2469f11a699d59d83d, type: 3}
+  - id: proj_net
+    prefab: {fileID: 8166219362271538775, guid: 78b10a713e5c550479248179c03204ba, type: 3}

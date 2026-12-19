@@ -42,6 +42,7 @@ namespace KoreanCoast
 
         private void Awake()
         {
+            MarineVisualCatalog.ReplaceHull(transform.Find("Boat Visual/Hull Motion"), "boat_lv1_light");
             health = maximumHealth;
             protectionUntil = Time.time + departureProtection;
             equipment = GetComponent<BoatEquipment>();
