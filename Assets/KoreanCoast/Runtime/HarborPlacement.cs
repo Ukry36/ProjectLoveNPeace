@@ -66,9 +66,10 @@ namespace KoreanCoast
                 if (!area.IsDangerous(p) && area.IsSeaPath(p, p, 7)) { dock = p; break; }
             }
             var placement = node.AddComponent<HarborPlacement>(); placement.PortName = label; placement.Shore = shore; placement.Dock = dock;
-            var lightNode = new GameObject("Harbor Night Light", typeof(Light));
-            lightNode.transform.SetParent(node.transform, false); lightNode.transform.localPosition = Vector3.up * .8f;
-            var light = lightNode.GetComponent<Light>(); light.type = LightType.Point; light.color = new Color(1, .75f, .4f); light.range = 25; light.intensity = 3;
+            // All seven imported models share this lantern room below the roof tip (-.7, 1.57, -.74).
+            var lightNode = new GameObject("Harbor Lighthouse");
+            lightNode.transform.SetParent(node.transform, false);lightNode.transform.localPosition=new Vector3(-.7f,1.2f,-.74f);
+            lightNode.AddComponent<HarborBeacon>().Initialize(parent.GetComponent<FishingOperation>());
             return dock;
         }
     }

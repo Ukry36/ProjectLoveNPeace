@@ -40,11 +40,13 @@ namespace KoreanCoast
         public Vector2 Geographic(Vector3 point) => new Vector2((float)(latitude[0]*point.x+latitude[1]*point.z+latitude[2]),(float)(longitude[0]*point.x+longitude[1]*point.z+longitude[2]));
         public float Temperature(Vector3 point,VoyageSeason season,float absoluteHour,out bool observed)
         {
-            return TemperatureAtGeo(Geographic(point),season,absoluteHour,out observed);
+            if(TryWeather(point,season,absoluteHour,out var sample)&&!float.IsNaN(sample.WaterTemperature)&&sample.WaterTemperature>=-3&&sample.WaterTemperature<=40)
+            {observed=true;return sample.WaterTemperature;}
+            observed=false;return FallbackTemperature(Geographic(point),season);
         }
-        public float TemperatureAtGeo(Vector2 geo,VoyageSeason season,float absoluteHour,out bool observed)
+        public bool TryWeather(Vector3 point,VoyageSeason season,float absoluteHour,out WeatherGridSample sample)
         {
-            int index=(int)season;
+            Vector2 geo=Geographic(point);int index=(int)season;
             if(!attempted[index])
             {
                 attempted[index]=true;
@@ -55,10 +57,9 @@ namespace KoreanCoast
             if(playback!=null)
             {
                 float time=Mathf.Clamp(absoluteHour,0,StageWeatherStream.HourCount-1);int hour=Mathf.FloorToInt(time);
-                if(playback.TrySample(geo.x,geo.y,hour,time-hour,out var sample)&&!float.IsNaN(sample.WaterTemperature)&&sample.WaterTemperature>=-3&&sample.WaterTemperature<=40)
-                {observed=true;return sample.WaterTemperature;}
+                return playback.TrySample(geo.x,geo.y,hour,time-hour,out sample);
             }
-            observed=false;return FallbackTemperature(geo,season);
+            sample=default;return false;
         }
         public static float FallbackTemperature(Vector2 geo,VoyageSeason season)
         {
