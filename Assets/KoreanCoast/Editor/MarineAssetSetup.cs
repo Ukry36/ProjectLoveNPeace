@@ -48,8 +48,8 @@ namespace KoreanCoast.Editor
             try
             {
                 var facing = new GameObject("Model Axis"); facing.transform.SetParent(root.transform, false);
-                // Supplied models face -X; game steering and weapon scripts use +X.
-                facing.transform.localRotation = Quaternion.Euler(0, 180, 0);
+                // After FBX axis conversion, bows, fish heads and harpoon tips point along +X.
+                facing.transform.localRotation = Quaternion.identity;
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(source);
                 model.transform.SetParent(facing.transform, false); // Preserve the FBX importer's Z-up conversion.
                 Bounds bounds = BoundsOf(root);

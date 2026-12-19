@@ -16,11 +16,12 @@ namespace KoreanCoast
         private GUIStyle text, muted, heading, title, fishTitle, button, goldButton, smallButton, right;
         private Texture2D background, card, border, gold, goldHover;
         private Vector2 portScroll;
+        private Vector2 cargoScroll;
         private static VoyageInterface active;
         private static readonly Color Ink = new Color(.94f, .9f, .8f);
         private static readonly Color Muted = new Color(.68f, .61f, .48f);
         private static readonly Color Accent = new Color(.91f, .68f, .24f);
-        public static Rect HudRect => new Rect(16, 16, 360, 254);
+        public static Rect HudRect => new Rect(16, 16, 360, 286);
         public static Rect LoadoutRect => new Rect(Mathf.Max(390, Screen.width - 266), 16, 250, 106);
 
         public VoyageInterface(FishingOperation mission, KoreanCoastBoatPlayer boat, KoreaVoyage controller)
@@ -85,8 +86,9 @@ namespace KoreanCoast
             GUI.Label(new Rect(48, 128, 864, 66), FleetRules.FishName(operation.Season), fishTitle);
             string[] descriptions = {"밤바다를 밝히는 오징어. 어군을 찾아 그물을 펼치고 안전하게 귀항하세요.", "여름 바다를 누비는 참치. 어창이 찰수록 불법어선의 표적이 되기 쉬워요.", "가을 연안을 따라 이동하는 고등어. 잦은 불법어선 출현에 대비하세요.", "차가운 바다의 대구. 강화된 불법어선을 피해 납품량을 지켜내세요."};
             GUI.Label(new Rect(48, 200, 864, 52), descriptions[(int)operation.Season], muted);
-            Row(270, "어종 권장 수온", new[] {"12~20°C", "22~28°C", "15~22°C", "4~12°C"}[(int)operation.Season]);
-            Row(313, "작전 마감", "7일차 자정 · 최대 14분");
+            float portTemperature = operation.TemperatureAt(operation.PortPosition(operation.SelectedPort), out bool portObserved);
+            Row(270, "적정 / 출항지 수온", new[] {"12~20°C", "22~28°C", "15~22°C", "4~12°C"}[(int)operation.Season] + " / " + portTemperature.ToString("0.0") + "°C" + (portObserved ? " 관측" : " 예시"));
+            Row(313, "주 활동 / 작전 마감", new[] {"밤", "낮", "해질녘", "오전"}[(int)operation.Season] + " / 7일차 자정");
             Row(356, "납품 / 기본 어창", operation.Target + "마리 / " + operation.Capacity + "마리");
             Row(399, "완수 보상", "자원 " + operation.ContractReward + " + 위판 수입");
             GUI.Label(new Rect(48, 451, 864, 50), "커서로 그물을 놓을 곳을 고르고 좌클릭을 길게 누르면 범위가 커집니다. 위판장에서 목표 어종을 납품하고 나머지는 판매하세요.", muted);
@@ -109,19 +111,23 @@ namespace KoreanCoast
             GUI.Label(new Rect(530, 143, 100, 28), "단가", muted);
             GUI.Label(new Rect(640, 143, 110, 28), "금액", muted);
             int row = 0;
-            for (int i = 0; i < 4; i++)
+            int occupied = 0;
+            for (int i = 0; i < FishSpawnRules.All.Length; i++) if (operation.CargoOf((FishKind)i) > 0) occupied++;
+            cargoScroll = GUI.BeginScrollView(new Rect(40, 179, 888, 176), cargoScroll, new Rect(0, 0, 864, Mathf.Max(160, occupied * 42 + 8)));
+            for (int i = 0; i < FishSpawnRules.All.Length; i++)
             {
-                var species = (VoyageSeason)i; int count = operation.CargoOf(species);
+                var species = (FishKind)i; int count = operation.CargoOf(species);
                 if (count == 0) continue;
-                float y = 185 + row++ * 42;
-                bool delivery = species == operation.Season && operation.Delivered < operation.Target;
-                GUI.Label(new Rect(48, y, 310, 32), FleetRules.FishName(species) + (species == operation.Season ? " · 목표" : ""), text);
-                GUI.Label(new Rect(375, y, 130, 32), count + "마리", text);
-                GUI.Label(new Rect(530, y, 100, 32), delivery ? "—" : operation.UnitPrice(species).ToString(), text);
-                GUI.Label(new Rect(640, y, 110, 32), delivery ? "—" : (count * operation.UnitPrice(species)).ToString(), text);
-                if (Action(new Rect(780, y, 132, 34), delivery ? "납품" : "판매"))
+                float y = 6 + row++ * 42;
+                bool delivery = species == (FishKind)(int)operation.Season && operation.Delivered < operation.Target;
+                GUI.Label(new Rect(8, y, 310, 32), FleetRules.FishName(species) + (species == (FishKind)(int)operation.Season ? " · 목표" : ""), text);
+                GUI.Label(new Rect(335, y, 130, 32), count + "마리", text);
+                GUI.Label(new Rect(490, y, 100, 32), delivery ? "—" : operation.UnitPrice(species).ToString(), text);
+                GUI.Label(new Rect(600, y, 110, 32), delivery ? "—" : (count * operation.UnitPrice(species)).ToString(), text);
+                if (Action(new Rect(740, y, 132, 34), delivery ? "납품" : "판매"))
                 { if (delivery) operation.DeliverCatch(); else operation.SellCatch(species); }
             }
+            GUI.EndScrollView();
             if (row == 0) GUI.Label(new Rect(48, 190, 864, 36), "어창이 비어 있어요.", muted);
             if (Action(new Rect(48, 365, 864, 46), "전부 납품·판매", operation.Cargo > 0)) operation.SettleAllCatch();
             GUI.Label(new Rect(48, 417, 864, 28), "이번 방문 · 납품 " + operation.LastDelivery + "마리 / 판매 수입 " + operation.LastIncome + "자원", muted);
@@ -175,6 +181,9 @@ namespace KoreanCoast
             GUI.Label(new Rect(28, 178, 336, 24), "추격 위험 " + FleetRules.ChasePercent(FleetRules.CargoBracket(operation.Cargo, operation.Capacity)) + "% · 오늘 출현 " + FleetRules.SpawnPercent(operation.Season, operation.Day) + "%", small);
             GUI.Label(new Rect(28, 209, 336, 24), operation.NearestPortName + " " + Mathf.RoundToInt(operation.NearestPortDistance) + "m" + (operation.InSafePort ? " · 안전 구역 [E]" : ""), small);
             bool rain = GUI.Toggle(new Rect(28, 240, 180, 22), voyage.IsRaining, "비 내리기"); if (rain != voyage.IsRaining) voyage.SetRain(rain);
+            float waterTemperature = operation.TemperatureAt(player.transform.position, out bool observed);
+            float suitability = FishSpawnRules.TemperatureWeight((FishKind)(int)operation.Season, waterTemperature);
+            GUI.Label(new Rect(28, 267, 336, 24), "수온 " + waterTemperature.ToString("0.0") + "°C · " + (observed ? "관측" : "기획 예시") + " · 목표 적합 " + Mathf.RoundToInt(suitability * 100) + "%", small);
             Box(LoadoutRect);
             GUI.Label(new Rect(LoadoutRect.x + 12, 27, 226, 24), equipment.GearName(equipment.Equipped) + " 장착 · 자원 " + operation.Resources, normal);
             GUI.Label(new Rect(LoadoutRect.x + 12, 57, 226, 46), weapon != null && weapon.IsAiming ? "그물 " + Mathf.RoundToInt(weapon.Charge * 100) + "% · 반경 " + weapon.PreviewRadius.ToString("0.0") + "m\n" + (weapon.AimIsValid ? "놓아서 설치 · 우클릭 취소" : "설치 불가 · 커서를 옮기세요") : "커서 조준 · 홀드로 그물 확대\n우클릭 작살 / E 입항", small);

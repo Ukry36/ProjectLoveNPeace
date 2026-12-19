@@ -45,7 +45,12 @@ namespace KoreanCoast
         public int Resources => player != null ? player.Salvage : 0;
         public int FishCount { get { int count = 0; foreach (var school in schools) if (school != null) count += school.Count; return count; } }
         private Material fishMaterial, ringMaterial;
-        private readonly int[] cargoBySpecies = new int[4];
+        private readonly int[] cargoBySpecies = new int[14];
+        private FishWaterField fishWater;
+        public float AbsoluteHour => 6 + Elapsed / secondsPerDay * 24;
+        public Vector2 Geographic(Vector3 point) => fishWater.Geographic(point);
+        public float TemperatureAt(Vector3 point, out bool observed) => fishWater.Temperature(point, Season, AbsoluteHour, out observed);
+        public Vector3 PortPosition(int index) => ports[Mathf.Clamp(index, 0, ports.Count - 1)];
         private float deployedNetRadius;
         public float Elapsed { get; private set; }
         public float HourOfDay => Mathf.Repeat(6 + Elapsed / secondsPerDay * 24, 24);
@@ -88,6 +93,7 @@ namespace KoreanCoast
         {
             voyage = controller; player = boat; area = sailing; equipment = boat.GetComponent<BoatEquipment>();
             BuildPorts();
+            fishWater = new FishWaterField(transform);
             fishMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             fishMaterial.color = new Color(.2f, .85f, .72f);
             ringMaterial = new Material(UnityEngine.Resources.Load<Shader>("KoreanCoast/NetOverlay"));
@@ -144,8 +150,10 @@ namespace KoreanCoast
             return true;
         }
 
-        public int CargoOf(VoyageSeason species) => cargoBySpecies[(int)species];
-        public int UnitPrice(VoyageSeason species) => 2 + ((int)species * 3 + NearestPortIndex + Day) % 4;
+        public int CargoOf(VoyageSeason species) => CargoOf((FishKind)(int)species);
+        public int CargoOf(FishKind species) => cargoBySpecies[(int)species];
+        public int UnitPrice(VoyageSeason species) => UnitPrice((FishKind)(int)species);
+        public int UnitPrice(FishKind species) => 2 + ((int)species * 3 + NearestPortIndex + Day) % 4;
         public bool CanTrade => Screen == VoyageScreen.Harbor && !Failed && !player.IsSunk;
         public int DeliverCatch()
         {
@@ -156,9 +164,11 @@ namespace KoreanCoast
             return count;
         }
         public int SellCatch(VoyageSeason species)
+            => SellCatch((FishKind)(int)species);
+        public int SellCatch(FishKind species)
         {
             if (!CanTrade) return 0;
-            int reserved = species == Season ? Mathf.Max(0, Target - Delivered) : 0;
+            int reserved = species == (FishKind)(int)Season ? Mathf.Max(0, Target - Delivered) : 0;
             int count = Mathf.Max(0, CargoOf(species) - reserved);
             int income = count * UnitPrice(species);
             RemoveCargo(species, count); player.AddSalvage(income); LastIncome += income;
@@ -168,10 +178,12 @@ namespace KoreanCoast
         {
             if (!CanTrade || Cargo <= 0) return false;
             DeliverCatch();
-            for (int i = 0; i < 4; i++) SellCatch((VoyageSeason)i);
+            for (int i = 0; i < cargoBySpecies.Length; i++) SellCatch((FishKind)i);
             return true;
         }
         private void RemoveCargo(VoyageSeason species, int count)
+            => RemoveCargo((FishKind)(int)species, count);
+        private void RemoveCargo(FishKind species, int count)
         { count = Mathf.Clamp(count, 0, CargoOf(species)); cargoBySpecies[(int)species] -= count; Cargo -= count; }
 
         public string PortName(int index) => portNames[Mathf.Clamp(index, 0, ports.Count - 1)];
@@ -208,11 +220,13 @@ namespace KoreanCoast
 
         public int AddCargo(int amount) => AddCargo(Season, amount);
         public int AddCargo(VoyageSeason species, int amount)
+            => AddCargo((FishKind)(int)species, amount);
+        public int AddCargo(FishKind species, int amount)
         { int added = Mathf.Clamp(amount, 0, Mathf.Max(0, Capacity - Cargo)); cargoBySpecies[(int)species] += added; Cargo += added; return added; }
         public int StealCargo(int maximum)
         {
             int stolen = Mathf.Min(Cargo, Mathf.Max(0, maximum)), remaining = stolen;
-            for (int i = 0; i < 4 && remaining > 0; i++) { int take = Mathf.Min(cargoBySpecies[i], remaining); RemoveCargo((VoyageSeason)i, take); remaining -= take; }
+            for (int i = 0; i < cargoBySpecies.Length && remaining > 0; i++) { int take = Mathf.Min(cargoBySpecies[i], remaining); RemoveCargo((FishKind)i, take); remaining -= take; }
             Notify("불법어선이 " + stolen + "마리를 약탈하고 퇴각합니다", 5); return stolen;
         }
         public void Notify(string message, float seconds = 3) { Notice = message; noticeUntil = Time.time + seconds; }
@@ -271,7 +285,8 @@ namespace KoreanCoast
                 if (!IsPlayableWater(point, 7) || IsPortSafe(point)) continue;
                 bool crowded = schools.Exists(s => Vector3.Distance(s.transform.position, point) < 13);
                 if (crowded) continue;
-                VoyageSeason species = Random.value < .7f ? Season : (VoyageSeason)(((int)Season + Random.Range(1, 4)) % 4);
+                float temperature = TemperatureAt(point, out _);
+                if (!FishSpawnRules.TryChoose(temperature, HourOfDay, Season, Geographic(point), Random.value, Random.value, out var species)) continue;
                 var node = new GameObject("Fish School - " + FleetRules.FishName(species));
                 node.transform.SetParent(transform, false); node.transform.position = point;
                 var school = node.AddComponent<FishingSchool>(); school.Initialize(Random.Range(6, 11), fishMaterial, area, player, this, species);

@@ -19,5 +19,6 @@ namespace KoreanCoast
         public static float SpeedMultiplier(VoyageSeason season) => season == VoyageSeason.Summer ? .8f : season == VoyageSeason.Spring ? 1.1f : 1;
         public static int DeliveryTarget(VoyageSeason season) => new[] {40, 55, 65, 75}[(int)season];
         public static string FishName(VoyageSeason season) => new[] {"등불오징어", "볕참치", "노을고등어", "서리대구"}[(int)season];
+        public static string FishName(FishKind kind) => FishSpawnRules.All[(int)kind].Name;
     }
 }

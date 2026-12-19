@@ -50,7 +50,13 @@ namespace KoreanCoast
             ApplyEnvironment();
         }
 
-        private void OnEnable() => ApplyEnvironment();
+        private void OnEnable()
+        {
+            foreach (var node in GetComponentsInChildren<Transform>(true))
+                if (node.name == "Port Markers")
+                    foreach (var marker in node.GetComponentsInChildren<Renderer>(true)) marker.enabled = false;
+            ApplyEnvironment();
+        }
         private void Start()
         {
             if (!Application.isPlaying || player == null) return;

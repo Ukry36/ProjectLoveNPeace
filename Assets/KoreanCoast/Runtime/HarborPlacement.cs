@@ -31,30 +31,36 @@ namespace KoreanCoast
             Vector3 shore = (inland + seaward) * .5f;
             Vector3 outward = (water - land).normalized;
             if (outward.sqrMagnitude < .01f) outward = Vector3.right;
-            var rotation = Quaternion.Euler(0, Mathf.Atan2(outward.x, outward.z) * Mathf.Rad2Deg + 90, 0);
-            var node = Instantiate(prefab, shore, rotation, parent);
+            // In the imported model the closed quay is at -X, the opening faces +X.
+            var rotation = Quaternion.Euler(0, Mathf.Atan2(outward.x, outward.z) * Mathf.Rad2Deg - 90, 0);
+            var node = Instantiate(prefab, Vector3.zero, Quaternion.identity);
             node.name = "Harbor Model - " + label;
-            // Asset README: LV1 hull 1.08m; the playable hull is 8 map units long.
-            node.transform.localScale = Vector3.one * (8f / 1.08f);
             var renderers = node.GetComponentsInChildren<Renderer>();
             Bounds bounds = renderers[0].bounds;
             foreach (var r in renderers) bounds.Encapsulate(r.bounds);
-            float depth = Mathf.Abs(outward.x) * bounds.size.x + Mathf.Abs(outward.z) * bounds.size.z;
-            node.transform.position = shore + outward * (depth * .12f);
-            // A short quay foundation straddles the shore to prevent a floating gap.
+            const float scale = 8f / 1.08f;
+            float depth = bounds.size.x * scale;
+            float quayWidth = bounds.size.z * scale;
+            // Put the centre of the closed strip on the coastline, rather than centring the whole U there.
+            Vector3 quayAnchor = new Vector3(bounds.min.x + .15f, 0, bounds.center.z);
+            node.transform.SetParent(parent, true);
+            node.transform.localScale = Vector3.one * scale;
+            node.transform.rotation = rotation;
+            node.transform.position = shore - node.transform.TransformVector(quayAnchor);
+            // A continuous foundation joins the entire closed quay to the land.
             var bridge = GameObject.CreatePrimitive(PrimitiveType.Cube);
             bridge.name = "Shore Connection"; bridge.transform.SetParent(node.transform, true);
             bridge.transform.rotation = Quaternion.LookRotation(outward);
             float height = Mathf.Max(.8f, area.LandHeightAt(shore - outward * 1.5f));
-            bridge.transform.position = shore + Vector3.up * (height * .5f);
+            bridge.transform.position = shore - outward + Vector3.up * (height * .5f);
             bridge.transform.localScale = Vector3.one;
             bridge.transform.SetParent(parent, true);
-            bridge.transform.localScale = new Vector3(5, height, 4);
+            bridge.transform.localScale = new Vector3(quayWidth, height, 4);
             bridge.transform.SetParent(node.transform, true);
             Destroy(bridge.GetComponent<Collider>());
             bridge.GetComponent<Renderer>().sharedMaterial = catalog.foundationMaterial != null ? catalog.foundationMaterial : renderers[0].sharedMaterial;
             Vector3 dock = water;
-            for (float distance = depth * .5f + 5; distance < depth + 24; distance += 2)
+            for (float distance = depth + 6; distance < depth + 30; distance += 2)
             {
                 Vector3 p = shore + outward * distance;
                 if (!area.IsDangerous(p) && area.IsSeaPath(p, p, 7)) { dock = p; break; }
