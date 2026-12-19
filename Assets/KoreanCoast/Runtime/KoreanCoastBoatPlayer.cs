@@ -36,6 +36,7 @@ namespace KoreanCoast
         public Vector3 Heading => visual ? visual.rotation * Quaternion.Euler(0, -modelForwardYaw, 0) * Vector3.forward : transform.forward;
         public float CruisingSpeed => moveSpeed;
         public float CurrentSpeed => velocity.magnitude;
+        public float EffectiveMoveSpeed => moveSpeed * (equipment != null ? equipment.SpeedMultiplier : 1);
         public float ProtectionRemaining => Mathf.Max(0, protectionUntil - Time.time);
         public bool CanBeAttacked => !IsSunk && !OperationStopped && Time.time >= protectionUntil && (Operation == null || (!Operation.InSafePort && !Operation.Finished));
         public FishingOperation Operation { get; set; }
@@ -69,13 +70,13 @@ namespace KoreanCoast
             protectionUntil = Time.time;
         }
 
-        public bool TakeDamage(float amount)
+        public bool TakeDamage(float amount, string sinkingReason = "불법어선의 공격으로 침몰했습니다.")
         {
             if (!CanBeAttacked || amount <= 0 || Time.time - lastDamageTime < 0.4f) return false;
             lastDamageTime = Time.time;
             health = Mathf.Max(0, health - amount);
             if (equipment != null) equipment.ReactToHit();
-            if (health <= 0) Sink("불법어선의 공격으로 침몰했습니다.");
+            if (health <= 0) Sink(sinkingReason);
             else Operation?.Sound?.Damaged();
             return true;
         }
@@ -121,21 +122,24 @@ namespace KoreanCoast
         }
 
         private void Update()
+            => TickMovement(ReadInput(), Time.deltaTime);
+
+        public void TickMovement(Vector2 input, float deltaTime)
         {
             if (Operation?.OverlayOpen == true) return;
-            if (IsSunk || OperationStopped) return;
-            Vector2 input = ReadInput();
+            if (IsSunk || OperationStopped || deltaTime <= 0) return;
             Vector3 direction = DirectionFromInput(input);
-            velocity = Vector3.MoveTowards(velocity, direction * moveSpeed, acceleration * Time.deltaTime);
+            velocity = Vector3.MoveTowards(velocity, direction * EffectiveMoveSpeed, acceleration * deltaTime);
             var position = transform.position;
             Vector3 drift = wind;
             if (stageWeather != null && stageWeather.isActiveAndEnabled &&
                 stageWeather.TrySampleWorld(new Vector2(position.x, position.z), out var sample))
                 drift += new Vector3(sample.WindEastNorth.x, 0f, sample.WindEastNorth.y) * windDriftScale;
-            Move((velocity + drift) * Time.deltaTime);
+            drift *= equipment != null ? equipment.WindMultiplier : 1;
+            Move((velocity + drift) * deltaTime);
             if (visual != null && direction.sqrMagnitude > 0)
                 visual.rotation = Quaternion.RotateTowards(visual.rotation,
-                    Facing(direction), turnSpeed * Time.deltaTime);
+                    Facing(direction), turnSpeed * deltaTime);
         }
 
         public void Move(Vector3 displacement)

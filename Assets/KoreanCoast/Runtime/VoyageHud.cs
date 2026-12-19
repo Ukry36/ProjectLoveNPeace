@@ -15,6 +15,7 @@ namespace KoreanCoast
         int recommended, day, netCount, maxNets;
         readonly List<Text> worldLabels = new();
         bool deadlineShown, miniReady;
+        Text encounterStatus;
 
         static float Scale => Screen.height / 1080f;
         public static bool BlocksPointer(Vector2 point)
@@ -36,6 +37,14 @@ namespace KoreanCoast
             net.offsetMin=net.offsetMax=Vector2.zero;
             var seventh=Copy(R(hud,"ShipStatus/Net6"),R(hud,"ShipStatus"),"Net7");
             seventh.gameObject.SetActive(false);
+            encounterStatus=Copy(R(hud,"Prompt/Label"),hud,"EncounterStatus").GetComponent<Text>();
+            encounterStatus.rectTransform.anchorMin=encounterStatus.rectTransform.anchorMax=new Vector2(.5f,1);
+            encounterStatus.rectTransform.anchoredPosition=new Vector2(0,-154);
+            encounterStatus.rectTransform.sizeDelta=new Vector2(760,30);
+            encounterStatus.alignment=TextAnchor.MiddleCenter;
+            encounterStatus.fontSize=20;
+            encounterStatus.raycastTarget=false;
+            encounterStatus.gameObject.AddComponent<Shadow>().effectColor=Ink;
         }
         void ClearHud()
         {
@@ -85,6 +94,8 @@ namespace KoreanCoast
         void Notice(string message)
         {
             if (page!=Page.Hud || op.MenuOpen || op.Finished) return;
+            if (message.Contains("조우") || message.Contains("발견") || message.Contains("그물을 찢") || message.Contains("퇴치"))
+            { Toast("RETURN_READY",message); return; }
             if (message.Contains("약탈")) Toast("CARGO_STOLEN");
             else if (message.Contains("나포") && message.Contains("+")) Toast("ENEMY_CAPTURED",lines["ENEMY_CAPTURED"].text.Replace("{보상량}","5"));
             else if (message.StartsWith("어망 회수"))
@@ -96,6 +107,7 @@ namespace KoreanCoast
         }
         void UpdateHud()
         {
+            if (op.Specials!=null) encounterStatus.text=op.Specials.WeatherLabel+" · 다음 예보 "+op.Specials.ForecastLabel+" · 특별종 발견 "+op.Specials.DiscoveryCount+"/4";
             var time=R(hud,"TimeBar");
             float hour=op.HourOfDay;
             Label(time,"Clock",op.ClockLabel);
@@ -253,9 +265,18 @@ namespace KoreanCoast
             foreach (var school in op.Schools)
             {
                 if (!school || school.Count<=0) continue;
-                var p=cam.WorldToScreenPoint(school.transform.position+Vector3.up*2);
-                if (p.x<86*Scale || p.x>Screen.width-86*Scale || p.y<18*Scale || p.y>Screen.height-18*Scale) continue;
-                if (!OnScreen(p) || BlocksPointer(new Vector2(p.x,Screen.height-p.y))) continue;
+                WorldLabel(school.transform.position,FleetRules.FishName(school.Species)+" "+school.Count,ref used);
+            }
+            var special=op.Specials!=null?op.Specials.Active:null;
+            if (special!=null) WorldLabel(special.transform.position,SpecialEncounterDirector.Name(special.Species)+
+                (special.Hostile?" · "+special.Health.ToString("0"):" · 특별종"),ref used);
+            for (int i=used;i<worldLabels.Count;i++) worldLabels[i].gameObject.SetActive(false);
+        }
+        void WorldLabel(Vector3 position,string caption,ref int used)
+        {
+                var p=cam.WorldToScreenPoint(position+Vector3.up*2);
+                if (p.x<86*Scale || p.x>Screen.width-86*Scale || p.y<18*Scale || p.y>Screen.height-18*Scale) return;
+                if (!OnScreen(p) || BlocksPointer(new Vector2(p.x,Screen.height-p.y))) return;
                 if (used==worldLabels.Count)
                 {
                     var label=Copy(R(hud,"Prompt/Label"),hud,"School").GetComponent<Text>();
@@ -267,9 +288,7 @@ namespace KoreanCoast
                 var text=worldLabels[used++];
                 text.gameObject.SetActive(true);
                 text.transform.position=p;
-                text.text=FleetRules.FishName(school.Species)+" "+school.Count;
-            }
-            for (int i=used;i<worldLabels.Count;i++) worldLabels[i].gameObject.SetActive(false);
+                text.text=caption;
         }
     }
 }

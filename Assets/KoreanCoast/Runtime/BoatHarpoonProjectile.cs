@@ -36,6 +36,9 @@ namespace KoreanCoast
                     if (Intersects(from, to, enemy.transform.position, enemy.CollisionRadius, out float along) && along < nearest)
                     { closest = enemy; nearest = along; }
                 }
+                var special = player.Operation != null && player.Operation.Specials != null ? player.Operation.Specials.Active : null;
+                if (special != null && special.Hostile && Intersects(from, to, special.transform.position, special.Radius, out float specialAlong) && specialAlong < nearest)
+                { special.TakeDamage(damage); Destroy(gameObject); return; }
                 if (closest != null) { closest.TakeDamage(damage); Destroy(gameObject); return; }
             }
             else if (Intersects(from, to, player.transform.position, player.CollisionRadius, out _))
