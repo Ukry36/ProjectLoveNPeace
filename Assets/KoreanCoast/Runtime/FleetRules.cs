@@ -18,6 +18,13 @@ namespace KoreanCoast
         public static float HealthMultiplier(VoyageSeason season) => new[] {1.5f, .7f, 1f, 1.3f}[(int)season];
         public static float SpeedMultiplier(VoyageSeason season) => season == VoyageSeason.Summer ? .8f : season == VoyageSeason.Spring ? 1.1f : 1;
         public static int DeliveryTarget(VoyageSeason season) => new[] {40, 55, 65, 75}[(int)season];
+        public static Vector2Int TargetWaterRange(VoyageSeason season) => season switch
+        {
+            VoyageSeason.Spring => new Vector2Int(12, 20),
+            VoyageSeason.Summer => new Vector2Int(22, 28),
+            VoyageSeason.Autumn => new Vector2Int(15, 22),
+            _ => new Vector2Int(4, 12)
+        };
         public static string FishName(VoyageSeason season) => new[] {"등불오징어", "볕참치", "노을고등어", "서리대구"}[(int)season];
     }
 }

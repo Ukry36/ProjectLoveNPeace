@@ -4,16 +4,18 @@ namespace KoreanCoast
 {
     public sealed class FishingSchool : MonoBehaviour
     {
+        public int Species { get; private set; }
         public int Count { get; private set; }
         private KoreaSailingArea area;
         private KoreanCoastBoatPlayer player;
         private FishingOperation operation;
         private Vector3 anchor;
         private Transform[] fish;
-        private float phase;
-        public void Initialize(int count, Material material, KoreaSailingArea sailing, KoreanCoastBoatPlayer boat, FishingOperation mission)
+        private float phase, expires;
+        public void Initialize(int count, Material material, KoreaSailingArea sailing, KoreanCoastBoatPlayer boat, FishingOperation mission, int species = 0)
         {
-            Count = count; area = sailing; player = boat; operation = mission; anchor = transform.position; phase = Random.value * 6;
+            Species = species; Count = count; area = sailing; player = boat; operation = mission; anchor = transform.position; phase = Random.value * 6;
+            expires = Time.time + Random.Range(36f, 72f);
             fish = new Transform[count];
             for (int i = 0; i < count; i++)
             {
@@ -28,6 +30,8 @@ namespace KoreanCoast
         private void Update()
         {
             if (player == null || operation.Finished || operation.MenuOpen) return;
+            if (Time.time >= expires && !(operation.NetActive && Vector3.Distance(transform.position, operation.NetPosition) <= operation.NetRadius))
+            { Destroy(gameObject); return; }
             Vector3 away = transform.position - player.transform.position; away.y = 0;
             Vector3 goal = away.magnitude < 8 ? transform.position + away.normalized * 3 : anchor;
             Vector3 next = Vector3.MoveTowards(transform.position, goal, Time.deltaTime * 1.8f);

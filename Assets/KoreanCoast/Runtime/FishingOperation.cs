@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace KoreanCoast
 {
-    public enum VoyageScreen { Mission, Sailing, Harbor }
+    public enum VoyageScreen { Mission, Sailing, Harbor, TemperatureMap, Journal }
     [DefaultExecutionOrder(-50), DisallowMultipleComponent]
     public sealed class FishingOperation : MonoBehaviour
     {
@@ -26,6 +26,18 @@ namespace KoreanCoast
         private LineRenderer netRing;
         private bool dockedThisVisit;
         private int campaignIndex;
+        private AudioSource cues;
+        private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+        private SpecialFishModels rareModels;
+        private IllegalFishingBoatSpawner fleet;
+        private bool resultSaved;
+        public VoyageProgress Progress { get; private set; }
+        public SpecialFish Special { get; private set; }
+        public bool PredatorActive => Special != null && Special.Hostile && !Special.Resolved;
+        public Vector3 NetPosition => netPosition;
+        public int PatrolPercent => FishingWaters.PatrolPercent(player.transform.position, Season, Day);
+        public string Discoveries { get; private set; }
+        public int HullCost => Progress.hullTier == 1 ? 80 : 160;
         private float departureTime;
         private bool firstDeparture;
         private float resumeTimeScale = 1;
@@ -46,6 +58,18 @@ namespace KoreanCoast
         public int FishCount { get { int count = 0; foreach (var school in schools) if (school != null) count += school.Count; return count; } }
         private Material fishMaterial, ringMaterial;
         public float Elapsed { get; private set; }
+        public float HourOfDay => Mathf.Repeat(Elapsed, secondsPerDay) * 24f / secondsPerDay;
+        public string TimeOfDayName => HourOfDay < 5 || HourOfDay >= 19 ? "밤" :
+            HourOfDay < 7 ? "새벽" : HourOfDay >= 17 ? "해질녘" : "낮";
+        public float NightAmount
+        {
+            get
+            {
+                float hour = HourOfDay;
+                float daylight = Mathf.InverseLerp(5, 7, hour) * (1f - Mathf.InverseLerp(17, 19, hour));
+                return Mathf.SmoothStep(1f, 0f, daylight);
+            }
+        }
         public int Day => Mathf.Min(7, Mathf.FloorToInt(Elapsed / secondsPerDay) + 1);
         public float Remaining => Mathf.Max(0, secondsPerDay * 7 - Elapsed);
         public int Cargo { get; private set; }
@@ -77,11 +101,20 @@ namespace KoreanCoast
         public float NetRemaining => Mathf.Max(0, netUntil - Time.time);
         public bool NetActive => netRing != null;
         public bool CanChase => !MenuOpen && !Finished && !InSafePort && Time.time - departureTime >= (Season == VoyageSeason.Summer ? 60 : 30);
-        public bool CanSpawn => !MenuOpen && !Finished && !InSafePort && !ExternalDanger && (Season != VoyageSeason.Summer || Time.time - departureTime >= 60);
+        public bool CanSpawn => !MenuOpen && !Finished && !InSafePort && !ExternalDanger && !PredatorActive && (Season != VoyageSeason.Summer || Time.time - departureTime >= 60);
 
         public void Initialize(KoreaVoyage controller, KoreanCoastBoatPlayer boat, KoreaSailingArea sailing)
         {
             voyage = controller; player = boat; area = sailing; equipment = boat.GetComponent<BoatEquipment>();
+            Progress = VoyageProgress.Load();
+            player.AddSalvage(Progress.resources);
+            player.SetHullTier(Progress.hullTier);
+            equipment.Restore(Progress);
+            NetUpgradeLevel = Mathf.Clamp(Progress.netLevel, 0, 3);
+            fleet = GetComponent<IllegalFishingBoatSpawner>();
+            rareModels = UnityEngine.Resources.Load<SpecialFishModels>("SpecialFishModels");
+            cues = gameObject.AddComponent<AudioSource>(); cues.playOnAwake = false;
+            foreach (var clip in UnityEngine.Resources.LoadAll<AudioClip>("VoyageCues")) clips[clip.name] = clip;
             BuildPorts();
             fishMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
             fishMaterial.color = new Color(.2f, .85f, .72f);
@@ -93,6 +126,9 @@ namespace KoreanCoast
         public void BeginOperation(int index)
         {
             campaignIndex = Mathf.Clamp(index, 0, 3);
+            resultSaved = false; Discoveries = "";
+            if (Special != null) Destroy(Special.gameObject);
+            Special = null;
             Cargo = Delivered = 0; Nets = MaximumNets; Elapsed = 0; Completed = Failed = false;
             LastDelivery = LastIncome = 0; firstDeparture = true;
             departureTime = Time.time; dockedThisVisit = false;
@@ -102,6 +138,7 @@ namespace KoreanCoast
             if (player != null) { player.SetOperationStopped(true); player.RestoreHull(); }
             Screen = VoyageScreen.Mission; SelectedPort = NearestPortIndex; PauseWorld();
             voyage.SetSeason(Season);
+            if (voyage.Weather != null) voyage.Weather.StartSeason(Season, secondsPerDay);
             var spawner = GetComponent<IllegalFishingBoatSpawner>();
             if (spawner != null) spawner.ResetOperation();
             Notify("여름 → 가을 → 겨울 → 봄 · " + FleetRules.FishName(Season) + " " + Target + "마리 납품", 6);
@@ -111,10 +148,21 @@ namespace KoreanCoast
         private void Update()
         {
             if (player == null) return;
-            if (Finished) { PauseWorld(); return; }
+            if (Finished) { SaveResult(); PauseWorld(); return; }
+#if ENABLE_INPUT_SYSTEM
+            bool journalKey = Keyboard.current != null && Keyboard.current.iKey.wasPressedThisFrame;
+            bool mapKey = Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            bool journalKey = Input.GetKeyDown(KeyCode.I);
+            bool mapKey = Input.GetKeyDown(KeyCode.M);
+#else
+            bool journalKey = false, mapKey = false;
+#endif
+            if (journalKey && ToggleJournal()) return;
+            if (mapKey && ToggleMap()) return;
             if (MenuOpen) return;
             Elapsed += Time.deltaTime;
-            if (Remaining <= 0) { Failed = true; player.SetOperationStopped(true); PauseWorld(); Notify("계약 실패 · 7일 내 납품량 부족", 10); return; }
+            if (Remaining <= 0) { Failed = true; SaveResult(); player.SetOperationStopped(true); PauseWorld(); Notify("계약 실패 · 7일 내 납품량 부족", 10); return; }
             if (!InSafePort) dockedThisVisit = false;
 #if ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) TryDock();
@@ -133,17 +181,35 @@ namespace KoreanCoast
             if (NetActive) RecoverNet();
             int load = Cargo; Delivered += load; Cargo = 0; Nets = MaximumNets;
             LastDelivery = load; LastIncome = load; player.AddSalvage(load);
+            if (load > 0) PlayCue("13_market_delivery");
             player.RepairHull(player.MaximumHealth * .25f); dockedThisVisit = true;
             Notify(NearestPortName + " 입항 · " + load + "마리 납품 / 어망 보급 / 선체 수리", 5);
-            if (Delivered >= Target) { Completed = true; player.AddSalvage(ContractReward); }
+            if (Delivered >= Target) { Completed = true; player.AddSalvage(ContractReward); SaveResult(); }
             return true;
         }
 
         public string PortName(int index) => portNames[Mathf.Clamp(index, 0, ports.Count - 1)];
+        public Vector3 PortPosition(int index) => ports[index];
+        public bool ToggleJournal() => TogglePanel(VoyageScreen.Journal);
+        public bool ToggleMap() => voyage.Weather != null && TogglePanel(VoyageScreen.TemperatureMap);
+        private bool TogglePanel(VoyageScreen panel)
+        {
+            if (Finished) return false;
+            if (Screen == VoyageScreen.Sailing)
+            {
+                Screen = panel;
+                PauseWorld();
+                return true;
+            }
+            if (Screen != panel) return false;
+            Screen = VoyageScreen.Sailing;
+            ResumeWorld();
+            return true;
+        }
         public void SelectPort(int index) { if (Screen == VoyageScreen.Mission) SelectedPort = Mathf.Clamp(index, 0, ports.Count - 1); }
         public bool Depart()
         {
-            if (!MenuOpen || Finished) return false;
+            if ((Screen != VoyageScreen.Mission && Screen != VoyageScreen.Harbor) || Finished) return false;
             if (Screen == VoyageScreen.Mission) player.transform.position = ports[SelectedPort];
             if (firstDeparture) { departureTime = Time.time; firstDeparture = false; }
             Screen = VoyageScreen.Sailing; ResumeWorld(); player.SetOperationStopped(false);
@@ -161,7 +227,60 @@ namespace KoreanCoast
         public bool BuyNetUpgrade()
         {
             if (!MenuOpen || Finished || NetUpgradeLevel >= 3 || !player.TrySpendSalvage(NetUpgradeCost)) return false;
-            NetUpgradeLevel++; Nets = MaximumNets; Notify("어망 강화 · 사거리·범위·보급량 증가"); return true;
+            NetUpgradeLevel++; SaveEquipment(); Nets = MaximumNets; Notify("어망 강화 · 사거리·범위·보급량 증가"); return true;
+        }
+        public void SaveEquipment()
+        {
+            Progress.resources = player.Salvage;
+            Progress.netLevel = NetUpgradeLevel;
+            equipment.Export(Progress);
+            Progress.Save();
+        }
+        public bool BuyHull()
+        {
+            if (Finished || (Screen != VoyageScreen.Harbor && Screen != VoyageScreen.Mission) ||
+                Progress.hullTier >= 3 || !player.TrySpendSalvage(HullCost)) return false;
+            Progress.hullTier++;
+            player.SetHullTier(Progress.hullTier); equipment.SetSlots(Progress.hullTier);
+            SaveEquipment();
+            return true;
+        }
+        public void SaveResult()
+        {
+            if (resultSaved || !Finished) return;
+            resultSaved = true;
+            if (Completed)
+            {
+                Progress.unlockedIndex = Mathf.Max(Progress.unlockedIndex, Mathf.Min(3, campaignIndex + 1));
+                int s = (int)Season;
+                if (Progress.bestSeconds[s] <= 0 || Elapsed < Progress.bestSeconds[s]) Progress.bestSeconds[s] = Mathf.Max(.001f, Elapsed);
+            }
+            SaveEquipment();
+        }
+        public void RecordDiscovery(int species, Vector3 location)
+        {
+            if (!string.IsNullOrEmpty(Progress.firstRegions[species])) return;
+            Progress.firstRegions[species] = FishingWaters.Names[FishingWaters.Region(location)];
+            Progress.Save();
+            string name = FishSpecies.All[species].Name;
+            Discoveries += (Discoveries.Length == 0 ? "" : ", ") + name;
+            Notify("도감 첫 발견 · " + name, 4);
+        }
+        public void FineTurtle()
+        {
+            int fine = Mathf.Min(Resources, 5);
+            player.TrySpendSalvage(fine);
+            Notify("거북이 보호 벌금 · 자원 -" + fine, 4);
+        }
+        public void PlayCue(string name)
+        {
+            if (clips.TryGetValue(name, out var clip)) cues.PlayOneShot(clip, .65f);
+        }
+        public void TearNet()
+        {
+            if (!NetActive) return;
+            Destroy(netRing.gameObject); netRing = null;
+            Notify("특별종이 그물을 찢었습니다");
         }
         private void PauseWorld()
         {
@@ -183,6 +302,7 @@ namespace KoreanCoast
             if (!CanThrowNetAt(point)) { Notify("붉은 범위에는 그물을 던질 수 없어요"); return false; }
             Nets--; netPosition = point; netUntil = Time.time + 3;
             netRing = CreateRing("Fishing Net", point, NetRadius, ringMaterial, .24f);
+            PlayCue("04_cast_net");
             Notify("어망 전개 · 3초 뒤 회수");
             return true;
         }
@@ -196,12 +316,25 @@ namespace KoreanCoast
 
         private void RecoverNet()
         {
+            bool specialInNet = Special != null && !Special.Resolved && Vector3.Distance(Special.transform.position, netPosition) <= NetRadius;
+            if (specialInNet && Special.Hostile) { TearNet(); return; }
             int caught = 0;
+            string before = Discoveries;
             foreach (var school in schools)
                 if (school != null && Vector3.Distance(school.transform.position, netPosition) <= NetRadius)
-                    caught += school.Take(AddCargo(school.Count));
+                {
+                    int taken = school.Take(AddCargo(school.Count));
+                    if (taken > 0) RecordDiscovery(school.Species, school.transform.position);
+                    caught += taken;
+                }
+            bool turtle = specialInNet && Special.Species == FishSpecies.Turtle;
+            string specialName = specialInNet ? FishSpecies.All[Special.Species].Name : "";
+            if (specialInNet) Special.Capture();
+            PlayCue(caught > 0 || specialInNet ? "08_catch_success" : "09_empty_net");
             Destroy(netRing.gameObject); netRing = null;
-            Notify("어망 회수 · " + caught + "마리 적재" + (Cargo >= Capacity ? " · 만선, 귀항하세요" : ""));
+            Notify("어망 회수 · " + caught + "마리 적재" + (specialInNet ? " · " + specialName + " 발견" : "") + (turtle ? " · 보호종 벌금" : "") +
+                (Discoveries != before ? " · 새 도감: " + Discoveries.Substring(before.Length).TrimStart(',', ' ') : "") +
+                (Cargo >= Capacity ? " · 만선, 귀항하세요" : ""));
         }
 
         private void SpawnSchools()
@@ -218,14 +351,31 @@ namespace KoreanCoast
                 if (!IsPlayableWater(point, 7) || IsPortSafe(point)) continue;
                 bool crowded = schools.Exists(s => Vector3.Distance(s.transform.position, point) < 13);
                 if (crowded) continue;
-                var node = new GameObject("Fish School - " + FleetRules.FishName(Season));
+                float temperature = FishingWaters.SampleTemperature(point, Season);
+                string condition = "맑음";
+                if (voyage.Weather != null)
+                {
+                    if (!voyage.Weather.TrySample(new Vector2(point.x, point.z), out var sample)) continue;
+                    temperature = sample.WaterTemperature;
+                    condition = voyage.Weather.Classify(sample);
+                }
+                bool allowSpecial = Special == null && rareModels != null && !ExternalDanger && (fleet == null || fleet.ActiveCount == 0);
+                int species = FishSpecies.Roll(temperature, HourOfDay, condition == "맑음", condition == "태풍" || condition == "안개", allowSpecial);
+                if (species < 0) continue;
+                var node = new GameObject("Fish School - " + FishSpecies.All[species].Name);
                 node.transform.SetParent(transform, false); node.transform.position = point;
-                var school = node.AddComponent<FishingSchool>(); school.Initialize(Random.Range(6, 11), fishMaterial, area, player, this);
+                if (species >= FishSpecies.Shark)
+                {
+                    Special = node.AddComponent<SpecialFish>(); Special.Initialize(species, this, player, area, rareModels);
+                    continue;
+                }
+                var school = node.AddComponent<FishingSchool>(); school.Initialize(Random.Range(6, 11), fishMaterial, area, player, this, species);
                 schools.Add(school);
             }
         }
 
-        public bool IsPortSafe(Vector3 point) => ports.Exists(p => Vector3.Distance(point, p) <= portSafeRadius);
+        internal Material WarningRingMaterial => ringMaterial;
+        public bool IsPortSafe(Vector3 point, float margin = 0) => ports.Exists(p => Vector3.Distance(point, p) <= portSafeRadius + margin);
         public bool IsPlayableWater(Vector3 point, float radius)
         {
             Bounds bounds = area.SailingBounds;
@@ -283,6 +433,7 @@ namespace KoreanCoast
             if (camera == null) return;
             foreach (var school in schools) if (school != null) DrawLabel(camera, school.transform.position, "어군 " + school.Count);
             for (int i = 0; i < ports.Count; i++) DrawLabel(camera, ports[i], portNames[i] + " [E]");
+            if (Special != null && !Special.Resolved) DrawLabel(camera, Special.transform.position, "특별종 · " + FishSpecies.All[Special.Species].Name);
             if (NetActive) DrawLabel(camera, netPosition, "회수 " + NetRemaining.ToString("0.0") + "초");
         }
         private static void DrawLabel(Camera camera, Vector3 position, string label)

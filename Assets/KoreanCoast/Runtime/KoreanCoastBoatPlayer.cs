@@ -48,6 +48,11 @@ namespace KoreanCoast
         }
 
         public void AddSalvage(int amount) => Salvage += Mathf.Max(0, amount);
+        public void SetHullTier(int tier)
+        {
+            float next = 100 + 30 * (Mathf.Clamp(tier, 1, 3) - 1);
+            health = Mathf.Clamp(health + next - maximumHealth, 0, next); maximumHealth = next;
+        }
         public bool TrySpendSalvage(int amount)
         {
             if (amount < 0 || Salvage < amount) return false;
@@ -57,13 +62,13 @@ namespace KoreanCoast
         public void RepairHull(float amount) { if (!IsSunk) health = Mathf.Min(maximumHealth, health + Mathf.Max(0, amount)); }
         public void RestoreHull() { if (!IsSunk) { health = maximumHealth; protectionUntil = Time.time; } }
 
-        public bool TakeDamage(float amount)
+        public bool TakeDamage(float amount, string sinkingReason = "불법어선의 공격으로 침몰했습니다.")
         {
             if (!CanBeAttacked || amount <= 0 || Time.time - lastDamageTime < 0.4f) return false;
             lastDamageTime = Time.time;
             health = Mathf.Max(0, health - amount);
             if (equipment != null) equipment.ReactToHit();
-            if (health <= 0) Sink("불법어선의 공격으로 침몰했습니다.");
+            if (health <= 0) Sink(sinkingReason);
             return true;
         }
 
@@ -95,6 +100,8 @@ namespace KoreanCoast
         private Quaternion Facing(Vector3 direction) => Quaternion.LookRotation(direction) * Quaternion.Euler(0, modelForwardYaw, 0);
 
         public void SetWind(Vector3 drift) => wind = drift;
+        public void ConnectWeather(StageWeatherPlayer playback) => stageWeather = playback;
+        public float WeatherHandling { get; set; } = 1f;
 
         public void Sink(string reason = "북한 해역에 진입해 피격되었습니다.")
         {
@@ -102,25 +109,26 @@ namespace KoreanCoast
             SinkingReason = reason;
             IsSunk = true;
             health = 0;
+            Operation?.SaveResult();
             velocity = Vector3.zero;
             foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = false;
         }
 
         private void Update()
         {
-            if (IsSunk || OperationStopped) return;
+            if (IsSunk || OperationStopped || (Operation != null && Operation.MenuOpen)) return;
             Vector2 input = ReadInput();
             Vector3 direction = DirectionFromInput(input);
-            velocity = Vector3.MoveTowards(velocity, direction * moveSpeed, acceleration * Time.deltaTime);
+            velocity = Vector3.MoveTowards(velocity, direction * moveSpeed, acceleration * WeatherHandling * Time.deltaTime);
             var position = transform.position;
             Vector3 drift = wind;
             if (stageWeather != null && stageWeather.isActiveAndEnabled &&
                 stageWeather.TrySampleWorld(new Vector2(position.x, position.z), out var sample))
                 drift += new Vector3(sample.WindEastNorth.x, 0f, sample.WindEastNorth.y) * windDriftScale;
-            Move((velocity + drift) * Time.deltaTime);
+            Move((velocity + drift * (equipment != null ? equipment.WindMultiplier : 1f)) * Time.deltaTime);
             if (visual != null && direction.sqrMagnitude > 0)
                 visual.rotation = Quaternion.RotateTowards(visual.rotation,
-                    Facing(direction), turnSpeed * Time.deltaTime);
+                    Facing(direction), turnSpeed * WeatherHandling * Time.deltaTime);
         }
 
         public void Move(Vector3 displacement)

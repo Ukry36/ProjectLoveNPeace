@@ -43,7 +43,7 @@ namespace KoreanCoast
             {
                 rolledDay = operation.Day;
                 practice = operation.Season == VoyageSeason.Summer && rolledDay == 6 && !encountered;
-                pending = practice || Random.value * 100 < FleetRules.SpawnPercent(operation.Season, rolledDay);
+                pending = practice || Random.value * 100 < operation.PatrolPercent;
             }
             if (ActiveCount > 0) { if (!withdrawing) UpdateEncounter(); return; }
             if (encounterOpen) FinishEncounter();
@@ -66,6 +66,7 @@ namespace KoreanCoast
             if (warningUntil == 0)
             {
                 warningUntil = Time.time + 5;
+                operation.PlayCue("06_illegal_boat_warning");
                 operation.Notify("불법어선 접근! 화물이 많을수록 추격 위험이 커집니다", 5);
                 SetMembersWarning(true); return;
             }
