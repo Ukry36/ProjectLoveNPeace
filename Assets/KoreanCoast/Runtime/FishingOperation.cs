@@ -31,6 +31,7 @@ namespace KoreanCoast
         private float resumeTimeScale = 1;
         private bool ownsPause;
         public VoyageScreen Screen { get; private set; } = VoyageScreen.Mission;
+        public VoyageAudio Sound { get; internal set; }
         public bool OverlayOpen { get; private set; }
         public bool MenuOpen => OverlayOpen || Screen != VoyageScreen.Sailing;
         public bool CanDock => NearestPortDistance <= dockRadius;
@@ -66,10 +67,15 @@ namespace KoreanCoast
         public Vector2 Geographic(Vector3 point) => fishWater.Geographic(point);
         public float MapTemperature(Vector2 geo) => fishWater.TemperatureAtGeo(geo, Season, AbsoluteHour, out _);
         public float TemperatureAt(Vector3 point, out bool observed) => fishWater.Temperature(point, Season, AbsoluteHour, out observed);
+        internal bool TryWeatherAt(Vector3 point, out LoveNPeace.Weather.WeatherGridSample sample)
+        {
+            sample = default;
+            return fishWater != null && fishWater.TryWeather(point, Season, AbsoluteHour, out sample);
+        }
         public bool TryHumidityAt(Vector3 point, out float humidity)
         {
             humidity=0;
-            if(fishWater==null || !fishWater.TryWeather(point,Season,AbsoluteHour,out var sample))return false;
+            if (!TryWeatherAt(point, out var sample)) return false;
             humidity=sample.Humidity;
             return !float.IsNaN(humidity)&&humidity>=0&&humidity<=100;
         }
@@ -126,6 +132,7 @@ namespace KoreanCoast
 
         public void BeginOperation(int index)
         {
+            Sound?.ResetTrip();
             campaignIndex = Mathf.Clamp(index, 0, 3);
             OverlayOpen = false; PendingSales = 0;
             Cargo = Delivered = 0; Nets = MaximumNets; Elapsed = 0; Completed = Failed = false;
@@ -240,13 +247,13 @@ namespace KoreanCoast
         {
             int cost = RepairCost;
             if (Screen != VoyageScreen.Harbor || Finished || cost <= 0 || !player.TrySpendSalvage(cost)) return false;
-            player.RepairHull(player.MaximumHealth); Notify("선체 수리 완료"); return true;
+            player.RepairHull(player.MaximumHealth); Sound?.Upgrade(); Notify("선체 수리 완료"); return true;
         }
         public int NetUpgradeCost => 35 + NetUpgradeLevel * 20;
         public bool BuyNetUpgrade()
         {
             if (!MenuOpen || Finished || NetUpgradeLevel >= 3 || !player.TrySpendSalvage(NetUpgradeCost)) return false;
-            NetUpgradeLevel++; Nets = MaximumNets; Notify("어망 강화 · 사거리·범위·보급량 증가"); return true;
+            NetUpgradeLevel++; Nets = MaximumNets; Sound?.Upgrade(); Notify("어망 강화 · 사거리·범위·보급량 증가"); return true;
         }
         private void PauseWorld()
         {
@@ -283,9 +290,13 @@ namespace KoreanCoast
                 netRing.enabled = false;
                 var visual = new GameObject("Asset Net Deployment");
                 visual.transform.SetParent(netRing.transform, false);
-                visual.AddComponent<DeployedNetVisual>().Initialize(player.transform.position, point, radius);
+                visual.AddComponent<DeployedNetVisual>().Initialize(player.transform.position, point, radius, Sound);
             }
-            else netRing = CreateNet("Fishing Net", point, radius, ringMaterial);
+            else
+            {
+                netRing = CreateNet("Fishing Net", point, radius, ringMaterial);
+                Sound?.Splash();
+            }
             Notify("어망 전개 · 3초 뒤 회수");
             return true;
         }
@@ -305,6 +316,7 @@ namespace KoreanCoast
                 if (school != null && Vector3.Distance(school.transform.position, netPosition) <= deployedNetRadius)
                     caught += school.Take(AddCargo(school.Species, school.Count));
             Destroy(netRing.gameObject); netRing = null;
+            if (caught > 0) Sound?.Caught();
             Notify("어망 회수 · " + caught + "마리 적재" + (Cargo >= Capacity ? " · 만선, 귀항하세요" : ""));
         }
 

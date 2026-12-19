@@ -24,11 +24,13 @@ namespace KoreanCoast
         private bool appliedRain;
         private float hitTime;
         private FishingOperation operation;
+        private LoveNPeace.Weather.StageWeatherPlayer stageWeather;
         private float previousHealth = 100;
         private static readonly string[] SeasonNames = { "봄", "여름", "가을", "겨울" };
         public bool IsGameOver => player != null && player.IsSunk;
         public VoyageSeason Season => season;
         public bool IsRaining => raining;
+        public float WindSpeed { get; private set; }
         public bool AutomaticRain => automaticRain;
         public float? CurrentHumidity { get; private set; }
         private Color originalAmbient;
@@ -58,10 +60,13 @@ namespace KoreanCoast
         private void Start()
         {
             if (!Application.isPlaying || player == null) return;
+            stageWeather = FindAnyObjectByType<LoveNPeace.Weather.StageWeatherPlayer>();
             operation = GetComponent<FishingOperation>();
             if (operation == null) operation = gameObject.AddComponent<FishingOperation>();
             player.Operation = operation;
             operation.Initialize(this, player, sailingArea);
+            operation.Sound = Instantiate(Resources.Load<VoyageAudio>("KoreanCoast/VoyageAudio"), transform);
+            operation.Sound.Initialize(operation, player, this, voyageCamera);
             gameObject.AddComponent<VoyageInterface>().Initialize(operation, player, this, voyageCamera);
             originalAmbient = RenderSettings.ambientLight; originalAmbientIntensity = RenderSettings.ambientIntensity;
             UpdateAutomaticRain();
@@ -74,7 +79,12 @@ namespace KoreanCoast
         private void UpdateAutomaticRain()
         {
             if(operation==null || player==null)return;
-            ApplyHumidity(operation.TryHumidityAt(player.transform.position,out float humidity)?humidity:(float?)null);
+            var point = player.transform.position;
+            bool valid = operation.TryWeatherAt(point, out var sample);
+            // Match the wind shown in the map and use seasonal observations outside stage coverage.
+            WindSpeed = stageWeather && stageWeather.TrySampleWorld(new Vector2(point.x, point.z), out var stage)
+                ? stage.WindSpeed : valid ? sample.WindSpeed : 0;
+            ApplyHumidity(valid ? sample.Humidity : (float?)null);
         }
         public void ApplyHumidity(float? humidity)
         {

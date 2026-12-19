@@ -125,7 +125,15 @@ namespace KoreanCoast
         void Show(Page next)
         {
             if (page==Page.Settings && next!=Page.Settings && next!=Page.Codex) LoadSettings();
+            var previous = page;
+            bool wasOverlay = Overlay;
             page = next;
+            if (previous != next && (wasOverlay || Overlay))
+            {
+                bool returning = (previous == Page.Codex && next == codexReturn) ||
+                                 (previous == Page.Settings && next == settingsReturn);
+                op.Sound?.Panel(Overlay && !returning);
+            }
             lastInputFrame = Time.frameCount;
             bool atSea = op.Screen == VoyageScreen.Sailing && !op.Finished;
             op.SetOverlay(atSea && Overlay);

@@ -32,6 +32,7 @@ namespace KoreanCoast
             if (player == null || player.Operation == null || !player.Operation.MenuOpen || player.Operation.Finished ||
                 gear == BoatGear.None || (int)gear < 0 || (int)gear > 4 || Level(gear) >= 3 || !player.TrySpendSalvage(UpgradeCost(gear))) return false;
             upgradeLevels[(int)gear]++; Equip(gear);
+            player.Operation.Sound?.Upgrade();
             player.Operation.Notify(Names[(int)gear] + " 강화 및 장착 완료"); return true;
         }
         public float MotionAmplitude => equipped == BoatGear.Hold ? 0.035f : equipped == BoatGear.Engine ? 0.11f : 0.07f;

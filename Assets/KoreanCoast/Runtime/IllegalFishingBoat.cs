@@ -19,6 +19,7 @@ namespace KoreanCoast
         [SerializeField, Min(0.2f)] private float attackInterval = 2.4f;
         public static IEnumerable<IllegalFishingBoat> Active => Object.FindObjectsByType<IllegalFishingBoat>();
         public IllegalBoatState State { get; private set; }
+        internal float NextAlertTime { get; set; }
         public bool IsDefeated => State == IllegalBoatState.Defeated;
         public float Health { get; private set; }
         public float CollisionRadius => collisionRadius;
@@ -204,6 +205,7 @@ namespace KoreanCoast
             if (Health <= 0)
             {
                 SetState(IllegalBoatState.Defeated);
+                player?.Operation?.Sound?.EnemySunk(transform.position);
                 if (!rewarded && player != null) { player.AddSalvage(5); rewarded = true; }
                 if (operation != null) operation.Notify((motherShip ? "모선" : "불법어선") + " 나포 · 회수 자원 +5");
                 if (fleet != null) fleet.ReportCapture();

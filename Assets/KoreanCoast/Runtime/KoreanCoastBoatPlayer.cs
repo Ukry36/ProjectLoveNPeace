@@ -76,6 +76,7 @@ namespace KoreanCoast
             health = Mathf.Max(0, health - amount);
             if (equipment != null) equipment.ReactToHit();
             if (health <= 0) Sink("불법어선의 공격으로 침몰했습니다.");
+            else Operation?.Sound?.Damaged();
             return true;
         }
 
@@ -113,6 +114,7 @@ namespace KoreanCoast
             if (IsSunk) return;
             SinkingReason = reason;
             IsSunk = true;
+            Operation?.Sound?.PlayerSunk();
             health = 0;
             velocity = Vector3.zero;
             foreach (var renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = false;

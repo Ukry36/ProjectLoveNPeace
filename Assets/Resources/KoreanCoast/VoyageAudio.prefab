@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &105956991219860214
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1264031685217134292}
+  - component: {fileID: 2050334923255830389}
+  m_Layer: 0
+  m_Name: VoyageAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1264031685217134292
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105956991219860214}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2050334923255830389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105956991219860214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45921f9621890e54d892ed0b292ab180, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KoreanCoast.VoyageAudio
+  sailing: {fileID: 8300000, guid: 7939f8995cb8ee14cba9a63bad458e70, type: 3}
+  combat: {fileID: 8300000, guid: 029800f7ed363174c8caa9b1371d482c, type: 3}
+  harbor: {fileID: 8300000, guid: 06e0533cedd7b724ebe92ebba0132646, type: 3}
+  musicFade: 1
+  open: {fileID: 8300000, guid: 601f65e94112f08438b5bd0a267675f8, type: 3}
+  close: {fileID: 8300000, guid: 8cad706c0bd646c4ab82be794bf9d279, type: 3}
+  upgrade: {fileID: 8300000, guid: 03463e8f4edd7e04697959da89c6fcc3, type: 3}
+  splash: {fileID: 8300000, guid: 9f4e069a39463054cbd35829a2a2a726, type: 3}
+  catchFish: {fileID: 8300000, guid: c49a5be56575acd458b4ebf8fce7b710, type: 3}
+  harpoon: {fileID: 8300000, guid: 25fc1430e91f1184bbc03dc6d1e9f8fc, type: 3}
+  damaged: {fileID: 8300000, guid: 31551075098b8c44ca5f66cb637cc137, type: 3}
+  sink: {fileID: 8300000, guid: e234d182f3255d44abbf0f4a1f087179, type: 3}
+  alert: {fileID: 8300000, guid: f661ff6a9a036a44ca0194a5f1117cd0, type: 3}
+  catchSkip: 0.15
+  harpoonSkip: 0.1
+  alertSkip: 0.15
+  damageCooldown: 0.3
+  alertCooldown: 15
+  engine: {fileID: 8300000, guid: 0b3feae1f5f62014188f881e2b3ccf8e, type: 3}
+  horn: {fileID: 8300000, guid: 6bcb36d4f934a7546882717f1771be6b, type: 3}
+  rain: {fileID: 8300000, guid: 8112f9c498831a9439e17924bfd3bcdd, type: 3}
+  wind: {fileID: 8300000, guid: 2d9ab81db0cc73b4e95f1df7446873a9, type: 3}
+  engineFadeIn: 0.5
+  engineFadeOut: 1
+  hornInterval: {x: 30, y: 70}
+  hornPitch: {x: 0.95, y: 1.05}
+  windOn: 10
+  windOff: 8
+  audibleRange: 95

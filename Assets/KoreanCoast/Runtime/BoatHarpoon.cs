@@ -123,6 +123,7 @@ namespace KoreanCoast
             var origin = transform.position + direction * (player.CollisionRadius + .6f) + Vector3.up * 1.5f;
             var node = Instantiate(projectilePrefab, origin, Quaternion.identity);
             node.GetComponent<BoatHarpoonProjectile>().Launch(sailingArea, player, direction, Damage, true, 65, 50);
+            player.Operation?.Sound?.Fire();
             nextFire = Time.time + fireInterval;
             if (equipment != null) equipment.ReactToShot();
             return true;

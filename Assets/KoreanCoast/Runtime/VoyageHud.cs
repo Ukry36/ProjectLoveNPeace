@@ -216,6 +216,7 @@ namespace KoreanCoast
             Visible(hud,"EnemyTag",visible);
             if (visible && taggedEnemy!=enemy) enemyFill=enemy.HealthRatio;
             taggedEnemy=visible?enemy:null;
+            op.Sound?.EnemyArrow(visible ? null : enemy);
             if (enemy) Arrow("EnemyArrow",enemy.transform.position,true);
             else Visible(hud,"EnemyArrow",false);
             if (visible)

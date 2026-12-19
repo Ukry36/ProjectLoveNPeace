@@ -8,8 +8,10 @@ namespace KoreanCoast
         private GameObject ball, net;
         private Vector3 start, destination;
         private float radius, age;
-        public void Initialize(Vector3 from, Vector3 to, float captureRadius)
+        private VoyageAudio landingSound;
+        public void Initialize(Vector3 from, Vector3 to, float captureRadius, VoyageAudio sound)
         {
+            landingSound = sound;
             start = from + Vector3.up; destination = to + Vector3.up * .4f; radius = captureRadius;
             ball = MarineVisualCatalog.Create("proj_net_ball", transform);
             net = MarineVisualCatalog.Create("proj_net", transform);
@@ -24,7 +26,11 @@ namespace KoreanCoast
             if (ball != null) { ball.SetActive(flight < 1); ball.transform.Rotate(0, 180 * Time.deltaTime, 140 * Time.deltaTime); }
             if (net != null && flight >= 1)
             {
-                net.SetActive(true);
+                if (!net.activeSelf)
+                {
+                    net.SetActive(true);
+                    landingSound?.Splash();
+                }
                 float open = Mathf.SmoothStep(.08f, 1, Mathf.Clamp01((age - .45f) / .55f));
                 net.transform.localScale = new Vector3(radius * open, 1, radius * open);
             }
